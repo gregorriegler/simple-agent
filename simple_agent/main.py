@@ -176,19 +176,24 @@ def main():
         sys.exit(1)
 
 
+class AnswerPromptRequest:
+    def __init__(self, on_prompt, textual_app):
+        self._on_prompt = on_prompt
+        self._textual_app = textual_app
+
+    def handle(self, event: UserPromptRequestedEvent) -> None:
+        asyncio.create_task(self._on_prompt(self._textual_app, event.agent_id))
+
+
 async def main_async(on_user_prompt_requested=None, llm_provider=None):
     on_prompt = on_user_prompt_requested
 
     def subscribe_prompt(event_bus, textual_app):
         if not on_prompt:
             return
-
-        def on_prompt_wrapper(event: UserPromptRequestedEvent):
-            assert on_prompt is not None
-            result = on_prompt(textual_app, event.agent_id)
-            asyncio.create_task(result)
-
-        event_bus.subscribe(UserPromptRequestedEvent, on_prompt_wrapper)
+        event_bus.subscribe(
+            UserPromptRequestedEvent, AnswerPromptRequest(on_prompt, textual_app)
+        )
 
     return await _run_main(
         TestTextualRunStrategy(), subscribe_prompt, llm_provider=llm_provider

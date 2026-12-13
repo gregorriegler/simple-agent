@@ -13,6 +13,14 @@ from .observer_library import ObserverLibrary
 from .observers import Observers
 
 
+class ForgetFinishedAgent:
+    def __init__(self, observers: dict[AgentId, Observers]):
+        self._observers = observers
+
+    def handle(self, event: AgentFinishedEvent) -> None:
+        self._observers.pop(event.agent_id, None)
+
+
 class Observation:
     def __init__(
         self,
@@ -30,10 +38,7 @@ class Observation:
         self._intents = intents
         self._inboxes = inboxes
         self._observers: dict[AgentId, Observers] = {}
-        event_bus.subscribe(AgentFinishedEvent, self._forget)
-
-    def _forget(self, event: AgentFinishedEvent) -> None:
-        self._observers.pop(event.agent_id, None)
+        event_bus.subscribe(AgentFinishedEvent, ForgetFinishedAgent(self._observers))
 
     def watch(
         self,

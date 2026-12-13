@@ -15,6 +15,12 @@ from .inbox import Inbox
 from .intent import Intents
 
 SUGGEST_TOOL = "suggest"
+HANDLED_EVENTS = (
+    CheckpointReachedEvent,
+    AgentFinishedEvent,
+    SessionClearedEvent,
+    ToolCalledEvent,
+)
 
 
 class Observer(Protocol):
@@ -54,10 +60,25 @@ class Observers:
         self._pending: set[asyncio.Task] = set()
         self._diffing = asyncio.Lock()
         self._event_bus = event_bus
-        event_bus.subscribe(CheckpointReachedEvent, self._observe)
-        event_bus.subscribe(AgentFinishedEvent, self._finish)
-        event_bus.subscribe(SessionClearedEvent, self._close)
-        event_bus.subscribe(ToolCalledEvent, self._deliver)
+        for event_type in HANDLED_EVENTS:
+            event_bus.subscribe(event_type, self)
+
+    def handle(
+        self,
+        event: CheckpointReachedEvent
+        | AgentFinishedEvent
+        | SessionClearedEvent
+        | ToolCalledEvent,
+    ) -> None:
+        match event:
+            case CheckpointReachedEvent():
+                self._observe(event)
+            case AgentFinishedEvent():
+                self._finish(event)
+            case SessionClearedEvent():
+                self._close(event)
+            case ToolCalledEvent():
+                self._deliver(event)
 
     def _observe(self, event: CheckpointReachedEvent) -> None:
         if event.agent_id != self._agent_id:
@@ -97,10 +118,8 @@ class Observers:
         for task in self._pending:
             task.cancel()
         self._close(event)
-        self._event_bus.unsubscribe(CheckpointReachedEvent, self._observe)
-        self._event_bus.unsubscribe(AgentFinishedEvent, self._finish)
-        self._event_bus.unsubscribe(SessionClearedEvent, self._close)
-        self._event_bus.unsubscribe(ToolCalledEvent, self._deliver)
+        for event_type in HANDLED_EVENTS:
+            self._event_bus.unsubscribe(event_type, self)
 
     def _packet(self, diff: str) -> str:
         diff = diff.rstrip("\n")

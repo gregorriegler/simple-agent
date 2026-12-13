@@ -8,8 +8,15 @@ class CheckpointDetector:
     def __init__(self, event_bus: EventBus):
         self._event_bus = event_bus
         self._called_tools: dict[str, str] = {}
-        event_bus.subscribe(ToolCalledEvent, self._remember_call)
-        event_bus.subscribe(ToolResultEvent, self._check_for_checkpoint)
+        event_bus.subscribe(ToolCalledEvent, self)
+        event_bus.subscribe(ToolResultEvent, self)
+
+    def handle(self, event: ToolCalledEvent | ToolResultEvent) -> None:
+        match event:
+            case ToolCalledEvent():
+                self._remember_call(event)
+            case ToolResultEvent():
+                self._check_for_checkpoint(event)
 
     def _remember_call(self, event: ToolCalledEvent) -> None:
         if event.call:
