@@ -113,3 +113,21 @@ class TestSimpleEventBus:
         event_bus.publish(event)
 
         assert received_data[0] == event
+
+    def test_publish_calls_handle_on_a_subscribed_handler_object(self):
+        event_bus = SimpleEventBus()
+        handler = RecordingHandler()
+        event = AssistantSaidEvent(AgentId("agent"), "message")
+
+        event_bus.subscribe(AssistantSaidEvent, handler)
+        event_bus.publish(event)
+
+        assert handler.handled == [event]
+
+
+class RecordingHandler:
+    def __init__(self):
+        self.handled = []
+
+    def handle(self, event: AssistantSaidEvent) -> None:
+        self.handled.append(event)
