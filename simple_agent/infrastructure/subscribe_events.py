@@ -2,6 +2,7 @@ from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import (
     AgentChangedEvent,
+    AgentEvent,
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
@@ -80,6 +81,48 @@ PERSISTED_EVENTS = (
 )
 
 
+class CleanupFinishedSubagent:
+    def __init__(self, agent_state_cleanup: FileSystemAgentStateCleanup):
+        self._agent_state_cleanup = agent_state_cleanup
+
+    def handle(self, event: AgentFinishedEvent) -> None:
+        if event.agent_id and event.agent_id.has_parent():
+            self._agent_state_cleanup.cleanup_for_agent(event.agent_id)
+
+
+class CleanupClearedAgent:
+    def __init__(self, agent_state_cleanup: FileSystemAgentStateCleanup):
+        self._agent_state_cleanup = agent_state_cleanup
+
+    def handle(self, event: SessionClearedEvent) -> None:
+        if event.agent_id:
+            self._agent_state_cleanup.cleanup_for_agent(event.agent_id)
+
+
+class PostToApp:
+    def __init__(self, app: TextualApp):
+        self._app = app
+
+    def handle(self, event: AgentEvent) -> None:
+        self._app.post_message(DomainEventMessage(event))
+
+
+class PersistEvents:
+    def __init__(self, event_store: EventStore):
+        self._event_store = event_store
+
+    def handle(self, event: AgentEvent) -> None:
+        self._event_store.persist(event)
+
+
+class RotateSession:
+    def __init__(self, session: SessionStorage):
+        self._session = session
+
+    def handle(self, event: SessionClearedEvent) -> None:
+        self._session.rotate()
+
+
 def subscribe_events(
     event_bus: SimpleEventBus,
     event_logger: EventLogger,
@@ -87,28 +130,17 @@ def subscribe_events(
     app: TextualApp | None = None,
 ):
     for event_type in LOGGED_EVENTS:
-        event_bus.subscribe(event_type, event_logger.log_event)
+        event_bus.subscribe(event_type, event_logger)
 
     event_bus.subscribe(
-        AgentFinishedEvent,
-        lambda event: agent_state_cleanup.cleanup_for_agent(event.agent_id)
-        if event.agent_id and event.agent_id.has_parent()
-        else None,
+        AgentFinishedEvent, CleanupFinishedSubagent(agent_state_cleanup)
     )
-    event_bus.subscribe(
-        SessionClearedEvent,
-        lambda event: agent_state_cleanup.cleanup_for_agent(event.agent_id)
-        if event.agent_id
-        else None,
-    )
+    event_bus.subscribe(SessionClearedEvent, CleanupClearedAgent(agent_state_cleanup))
 
     if app:
-
-        def _post_domain_event(event):
-            app.post_message(DomainEventMessage(event))
-
+        post_to_app = PostToApp(app)
         for event_type in DISPLAYED_EVENTS:
-            event_bus.subscribe(event_type, _post_domain_event)
+            event_bus.subscribe(event_type, post_to_app)
 
 
 def subscribe_persistence(
@@ -117,10 +149,11 @@ def subscribe_persistence(
     session: SessionStorage | None = None,
 ):
     """Subscribe event persistence. Call this AFTER replay to avoid re-persisting replayed events."""
+    persist_events = PersistEvents(event_store)
     for event_type in PERSISTED_EVENTS:
-        event_bus.subscribe(event_type, event_store.persist)
+        event_bus.subscribe(event_type, persist_events)
 
     if session is not None:
         # A cleared conversation continues as a fresh session, so nothing before
         # the clear is replayed or resumed.
-        event_bus.subscribe(SessionClearedEvent, lambda _: session.rotate())
+        event_bus.subscribe(SessionClearedEvent, RotateSession(session))

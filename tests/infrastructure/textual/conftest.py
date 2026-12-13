@@ -39,7 +39,7 @@ class FakeUserInput:
 
 
 class FakeEventLogger(EventLogger):
-    def log_event(self, event) -> None:
+    def handle(self, event) -> None:
         return None
 
 
