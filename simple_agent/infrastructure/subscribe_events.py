@@ -27,6 +27,58 @@ from simple_agent.infrastructure.file_system_agent_state_cleanup import (
 from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 
+LOGGED_EVENTS = (
+    SessionStartedEvent,
+    UserPromptRequestedEvent,
+    UserPromptedEvent,
+    AssistantSaidEvent,
+    AssistantThoughtEvent,
+    ToolCalledEvent,
+    ToolResultEvent,
+    SessionInterruptedEvent,
+    ErrorEvent,
+    SessionEndedEvent,
+    AgentStartedEvent,
+    AgentChangedEvent,
+)
+
+DISPLAYED_EVENTS = (
+    AgentStartedEvent,
+    SessionStartedEvent,
+    UserPromptRequestedEvent,
+    SessionClearedEvent,
+    UserPromptedEvent,
+    AssistantSaidEvent,
+    AssistantRespondedEvent,
+    AssistantThoughtEvent,
+    ModelChangedEvent,
+    AgentChangedEvent,
+    ToolCalledEvent,
+    ToolResultEvent,
+    ToolCancelledEvent,
+    SessionInterruptedEvent,
+    ErrorEvent,
+    SessionEndedEvent,
+    AgentFinishedEvent,
+)
+
+PERSISTED_EVENTS = (
+    UserPromptedEvent,
+    AssistantRespondedEvent,
+    AssistantSaidEvent,
+    AssistantThoughtEvent,
+    ToolCalledEvent,
+    ToolResultEvent,
+    ToolCancelledEvent,
+    AgentStartedEvent,
+    AgentFinishedEvent,
+    SessionClearedEvent,
+    ModelChangedEvent,
+    AgentChangedEvent,
+    SessionInterruptedEvent,
+    ErrorEvent,
+)
+
 
 def subscribe_events(
     event_bus: SimpleEventBus,
@@ -34,18 +86,8 @@ def subscribe_events(
     agent_state_cleanup: FileSystemAgentStateCleanup,
     app: TextualApp | None = None,
 ):
-    event_bus.subscribe(SessionStartedEvent, event_logger.log_event)
-    event_bus.subscribe(UserPromptRequestedEvent, event_logger.log_event)
-    event_bus.subscribe(UserPromptedEvent, event_logger.log_event)
-    event_bus.subscribe(AssistantSaidEvent, event_logger.log_event)
-    event_bus.subscribe(AssistantThoughtEvent, event_logger.log_event)
-    event_bus.subscribe(ToolCalledEvent, event_logger.log_event)
-    event_bus.subscribe(ToolResultEvent, event_logger.log_event)
-    event_bus.subscribe(SessionInterruptedEvent, event_logger.log_event)
-    event_bus.subscribe(ErrorEvent, event_logger.log_event)
-    event_bus.subscribe(SessionEndedEvent, event_logger.log_event)
-    event_bus.subscribe(AgentStartedEvent, event_logger.log_event)
-    event_bus.subscribe(AgentChangedEvent, event_logger.log_event)
+    for event_type in LOGGED_EVENTS:
+        event_bus.subscribe(event_type, event_logger.log_event)
 
     event_bus.subscribe(
         AgentFinishedEvent,
@@ -65,23 +107,8 @@ def subscribe_events(
         def _post_domain_event(event):
             app.post_message(DomainEventMessage(event))
 
-        event_bus.subscribe(AgentStartedEvent, _post_domain_event)
-        event_bus.subscribe(SessionStartedEvent, _post_domain_event)
-        event_bus.subscribe(UserPromptRequestedEvent, _post_domain_event)
-        event_bus.subscribe(SessionClearedEvent, _post_domain_event)
-        event_bus.subscribe(UserPromptedEvent, _post_domain_event)
-        event_bus.subscribe(AssistantSaidEvent, _post_domain_event)
-        event_bus.subscribe(AssistantRespondedEvent, _post_domain_event)
-        event_bus.subscribe(AssistantThoughtEvent, _post_domain_event)
-        event_bus.subscribe(ModelChangedEvent, _post_domain_event)
-        event_bus.subscribe(AgentChangedEvent, _post_domain_event)
-        event_bus.subscribe(ToolCalledEvent, _post_domain_event)
-        event_bus.subscribe(ToolResultEvent, _post_domain_event)
-        event_bus.subscribe(ToolCancelledEvent, _post_domain_event)
-        event_bus.subscribe(SessionInterruptedEvent, _post_domain_event)
-        event_bus.subscribe(ErrorEvent, _post_domain_event)
-        event_bus.subscribe(SessionEndedEvent, _post_domain_event)
-        event_bus.subscribe(AgentFinishedEvent, _post_domain_event)
+        for event_type in DISPLAYED_EVENTS:
+            event_bus.subscribe(event_type, _post_domain_event)
 
 
 def subscribe_persistence(
@@ -90,20 +117,8 @@ def subscribe_persistence(
     session: SessionStorage | None = None,
 ):
     """Subscribe event persistence. Call this AFTER replay to avoid re-persisting replayed events."""
-    event_bus.subscribe(UserPromptedEvent, event_store.persist)
-    event_bus.subscribe(AssistantRespondedEvent, event_store.persist)
-    event_bus.subscribe(AssistantSaidEvent, event_store.persist)
-    event_bus.subscribe(AssistantThoughtEvent, event_store.persist)
-    event_bus.subscribe(ToolCalledEvent, event_store.persist)
-    event_bus.subscribe(ToolResultEvent, event_store.persist)
-    event_bus.subscribe(ToolCancelledEvent, event_store.persist)
-    event_bus.subscribe(AgentStartedEvent, event_store.persist)
-    event_bus.subscribe(AgentFinishedEvent, event_store.persist)
-    event_bus.subscribe(SessionClearedEvent, event_store.persist)
-    event_bus.subscribe(ModelChangedEvent, event_store.persist)
-    event_bus.subscribe(AgentChangedEvent, event_store.persist)
-    event_bus.subscribe(SessionInterruptedEvent, event_store.persist)
-    event_bus.subscribe(ErrorEvent, event_store.persist)
+    for event_type in PERSISTED_EVENTS:
+        event_bus.subscribe(event_type, event_store.persist)
 
     if session is not None:
         # A cleared conversation continues as a fresh session, so nothing before
