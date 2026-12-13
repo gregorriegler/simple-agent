@@ -7,9 +7,7 @@ from simple_agent.application.tool_results import SingleToolResult
 class TestSimpleEventBus:
     def test_subscribe_adds_handler_for_event_type(self):
         event_bus = SimpleEventBus()
-
-        def handler(event):
-            return None
+        handler = RecordingHandler()
 
         event_bus.subscribe(AssistantSaidEvent, handler)
 
@@ -18,12 +16,8 @@ class TestSimpleEventBus:
 
     def test_subscribe_multiple_handlers_for_same_event_type(self):
         event_bus = SimpleEventBus()
-
-        def handler1(event):
-            return None
-
-        def handler2(event):
-            return None
+        handler1 = RecordingHandler()
+        handler2 = RecordingHandler()
 
         event_bus.subscribe(AssistantSaidEvent, handler1)
         event_bus.subscribe(AssistantSaidEvent, handler2)
@@ -34,37 +28,16 @@ class TestSimpleEventBus:
 
     def test_publish_calls_all_subscribed_handlers(self):
         event_bus = SimpleEventBus()
-        results = []
-
-        def handler1(event):
-            results.append(("handler1", event))
-
-        def handler2(event):
-            results.append(("handler2", event))
-
+        handler1 = RecordingHandler()
+        handler2 = RecordingHandler()
         event_bus.subscribe(AssistantSaidEvent, handler1)
         event_bus.subscribe(AssistantSaidEvent, handler2)
 
         event = AssistantSaidEvent(AgentId("agent"), "test_data")
         event_bus.publish(event)
 
-        assert len(results) == 2
-        assert ("handler1", event) in results
-        assert ("handler2", event) in results
-
-    def test_publish_with_no_data_passes_none_to_handlers(self):
-        event_bus = SimpleEventBus()
-        received_data = []
-
-        def handler(event):
-            received_data.append(event)
-
-        event_bus.subscribe(AssistantSaidEvent, handler)
-
-        event = AssistantSaidEvent(AgentId("agent"), "message")
-        event_bus.publish(event)
-
-        assert received_data[0] == event
+        assert handler1.handled == [event]
+        assert handler2.handled == [event]
 
     def test_publish_nonexistent_event_type_does_nothing(self):
         event_bus = SimpleEventBus()
@@ -77,42 +50,25 @@ class TestSimpleEventBus:
 
     def test_an_unsubscribed_handler_is_no_longer_called(self):
         event_bus = SimpleEventBus()
-        received = []
-        event_bus.subscribe(AssistantSaidEvent, received.append)
+        handler = RecordingHandler()
+        event_bus.subscribe(AssistantSaidEvent, handler)
 
-        event_bus.unsubscribe(AssistantSaidEvent, received.append)
+        event_bus.unsubscribe(AssistantSaidEvent, handler)
         event_bus.publish(AssistantSaidEvent(AgentId("agent"), "message"))
 
-        assert received == []
+        assert handler.handled == []
 
     def test_a_handler_may_unsubscribe_itself_while_being_called(self):
         event_bus = SimpleEventBus()
-        received = []
-
-        def once(event):
-            received.append(event)
-            event_bus.unsubscribe(AssistantSaidEvent, once)
-
+        once = UnsubscribingHandler(event_bus)
+        after = RecordingHandler()
         event_bus.subscribe(AssistantSaidEvent, once)
-        event_bus.subscribe(AssistantSaidEvent, received.append)
+        event_bus.subscribe(AssistantSaidEvent, after)
 
         event_bus.publish(AssistantSaidEvent(AgentId("agent"), "message"))
 
-        assert len(received) == 2
-
-    def test_publish_passes_event_data_to_handlers(self):
-        event_bus = SimpleEventBus()
-        received_data = []
-
-        def handler(event):
-            received_data.append(event)
-
-        event_bus.subscribe(AssistantSaidEvent, handler)
-        event = AssistantSaidEvent(AgentId("agent"), "test_data")
-
-        event_bus.publish(event)
-
-        assert received_data[0] == event
+        assert len(once.handled) == 1
+        assert len(after.handled) == 1
 
     def test_publish_calls_handle_on_a_subscribed_handler_object(self):
         event_bus = SimpleEventBus()
@@ -131,3 +87,13 @@ class RecordingHandler:
 
     def handle(self, event: AssistantSaidEvent) -> None:
         self.handled.append(event)
+
+
+class UnsubscribingHandler(RecordingHandler):
+    def __init__(self, event_bus: SimpleEventBus):
+        super().__init__()
+        self._event_bus = event_bus
+
+    def handle(self, event: AssistantSaidEvent) -> None:
+        super().handle(event)
+        self._event_bus.unsubscribe(AssistantSaidEvent, self)

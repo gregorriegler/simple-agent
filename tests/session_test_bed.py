@@ -33,7 +33,11 @@ from simple_agent.application.observer_definition import ObserverDefinition
 from simple_agent.application.session import Session
 from simple_agent.infrastructure.claude.claude_client import ClaudeClientError
 from simple_agent.infrastructure.file_intents import FileIntents
-from simple_agent.infrastructure.subscribe_events import PERSISTED_EVENTS
+from simple_agent.infrastructure.subscribe_events import (
+    PERSISTED_EVENTS,
+    PersistEvents,
+)
+from tests.event_handlers import Call
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.in_memory_event_store import InMemoryEventStore
@@ -274,16 +278,17 @@ class SessionTestBed:
             ModelChangedEvent,
         ]
         for event_type in tracked_events:
-            event_bus.subscribe(event_type, event_spy.record_event)
+            event_bus.subscribe(event_type, event_spy)
 
         for event_type, handler in self._custom_event_subscriptions:
-            event_bus.subscribe(event_type, handler)
+            event_bus.subscribe(event_type, Call(handler))
 
         def subscribe_persistence():
             if not self._event_store:
                 return
+            persist_events = PersistEvents(self._event_store)
             for event_type in PERSISTED_EVENTS:
-                event_bus.subscribe(event_type, self._event_store.persist)
+                event_bus.subscribe(event_type, persist_events)
 
         key_presses = []
 
@@ -291,9 +296,9 @@ class SessionTestBed:
             """Keys are pressed on what happens now, not on the replayed history."""
             subscribe_persistence()
             for event_type, press in key_presses:
-                event_bus.subscribe(event_type, press)
+                event_bus.subscribe(event_type, Call(press))
             for event_type, handler in self._live_event_subscriptions:
-                event_bus.subscribe(event_type, handler)
+                event_bus.subscribe(event_type, Call(handler))
 
         agent_library = InMemoryAgentLibrary(
             agent=f"""---

@@ -9,6 +9,7 @@ from simple_agent.application.events import AgentFinishedEvent
 from simple_agent.application.inboxes import AgentInboxes
 from tests.agent.agent_interrupts_immediately_test import SlowLLM
 from tests.application.background_subagent_test import _factory
+from tests.event_handlers import Call
 from tests.test_tool_library import FixedLLMProvider
 
 pytestmark = pytest.mark.asyncio
@@ -20,7 +21,7 @@ CHILD = AgentId("Agent/Coding")
 async def test_interrupting_the_parent_ends_the_subagent_it_waits_for():
     event_bus = SimpleEventBus()
     finished: list[AgentFinishedEvent] = []
-    event_bus.subscribe(AgentFinishedEvent, finished.append)
+    event_bus.subscribe(AgentFinishedEvent, Call(finished.append))
     factory = _factory(FixedLLMProvider(SlowLLM()), AgentInboxes(), event_bus)
     spawn = factory.create_spawner(PARENT, factory.create_inbox(PARENT))
 

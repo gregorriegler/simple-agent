@@ -9,7 +9,7 @@ class EventSpy:
     def __init__(self):
         self.events: list[AgentEvent] = []
 
-    def record_event(self, event: AgentEvent):
+    def handle(self, event: AgentEvent) -> None:
         self.events.append(event)
 
     def assert_occured(self, event_type: type[AgentEvent], times=1):

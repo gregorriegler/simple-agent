@@ -19,6 +19,7 @@ from simple_agent.application.llm_stub import create_llm_stub
 from simple_agent.infrastructure.file_intents import FileIntents
 from simple_agent.infrastructure.file_todos import FileTodos
 from simple_agent.tools.all_tools import AllToolsFactory
+from tests.event_handlers import Call
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.session_test_bed import SessionTestBed
 from tests.test_helpers import DummyProjectTree
@@ -157,7 +158,7 @@ async def test_background_subagent_that_ends_with_text_does_not_take_the_parents
     parent_inbox = factory.create_inbox(AgentId("Agent"))
     spawn = factory.create_spawner(AgentId("Agent"), parent_inbox)
     subagent_waits = asyncio.Event()
-    event_bus.subscribe(UserPromptRequestedEvent, lambda _: subagent_waits.set())
+    event_bus.subscribe(UserPromptRequestedEvent, Call(lambda _: subagent_waits.set()))
 
     await spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.wait_for(subagent_waits.wait(), timeout=2)

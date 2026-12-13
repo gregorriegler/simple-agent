@@ -15,6 +15,7 @@ from simple_agent.application.tool_library import (
 from simple_agent.application.tool_results import SingleToolResult, ToolResultStatus
 from simple_agent.application.tools_executor import INTERRUPTED_RESULT, ToolsExecutor
 from simple_agent.tools.base_tool import BaseTool
+from tests.event_handlers import Call
 
 
 class ToolLibraryStub(ToolLibrary):
@@ -45,8 +46,8 @@ async def test_tool_called_event_published_before_tool_completes():
     called_event = asyncio.Event()
     result_event = asyncio.Event()
 
-    event_bus.subscribe(ToolCalledEvent, lambda event: called_event.set())
-    event_bus.subscribe(ToolResultEvent, lambda event: result_event.set())
+    event_bus.subscribe(ToolCalledEvent, Call(lambda event: called_event.set()))
+    event_bus.subscribe(ToolResultEvent, Call(lambda event: result_event.set()))
 
     tool = BlockingSlowTool(delay_seconds=0.1)
     tool_call = ToolInvocation(ToolCall("blocking"), tool)

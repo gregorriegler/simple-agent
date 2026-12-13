@@ -63,7 +63,7 @@ async def test_agent_runtime_switch_publishes_agent_changed_event():
     new_tools = EmptyToolLibrary()
     event_bus = SimpleEventBus()
     event_spy = EventSpy()
-    event_bus.subscribe(AgentChangedEvent, event_spy.record_event)
+    event_bus.subscribe(AgentChangedEvent, event_spy)
     agent_id = AgentId("Agent")
     agent = Agent(
         agent_id=agent_id,
@@ -93,8 +93,8 @@ async def test_agent_runtime_switch_publishes_model_changed_before_agent_changed
     provider = MockLLMProvider()
     event_bus = SimpleEventBus()
     event_spy = EventSpy()
-    event_bus.subscribe(ModelChangedEvent, event_spy.record_event)
-    event_bus.subscribe(AgentChangedEvent, event_spy.record_event)
+    event_bus.subscribe(ModelChangedEvent, event_spy)
+    event_bus.subscribe(AgentChangedEvent, event_spy)
     agent_id = AgentId("Agent")
     agent = Agent(
         agent_id=agent_id,

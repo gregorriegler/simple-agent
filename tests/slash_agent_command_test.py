@@ -84,7 +84,7 @@ async def test_agent_command_switches_to_requested_agent_brain():
 async def test_agent_command_switches_model_for_follow_up_prompt():
     event_bus = SimpleEventBus()
     event_spy = EventSpy()
-    event_bus.subscribe(AssistantRespondedEvent, event_spy.record_event)
+    event_bus.subscribe(AssistantRespondedEvent, event_spy)
     llm_provider = MockLLMProvider()
     inboxes = ScriptedInboxes(
         event_bus, inputs=["Hello", "/agent developer", "Do verify"]

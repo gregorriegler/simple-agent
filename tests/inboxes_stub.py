@@ -6,6 +6,7 @@ from simple_agent.application.event_bus import EventBus
 from simple_agent.application.events import ToolCalledEvent, UserPromptRequestedEvent
 from simple_agent.application.inbox import Inbox
 from simple_agent.application.inboxes import AgentInboxes
+from tests.event_handlers import Call
 
 
 class ScriptedInboxes:
@@ -26,8 +27,8 @@ class ScriptedInboxes:
         self._typed_while_working = list(typed_while_working or [])
         self._silent = set(silent)
         self._typed_to = {name: list(lines) for name, lines in (typed_to or {}).items()}
-        event_bus.subscribe(UserPromptRequestedEvent, self._answer)
-        event_bus.subscribe(ToolCalledEvent, self._type_while_working)
+        event_bus.subscribe(UserPromptRequestedEvent, Call(self._answer))
+        event_bus.subscribe(ToolCalledEvent, Call(self._type_while_working))
 
     def for_agent(self, agent_id: AgentId) -> Inbox:
         return self._inboxes.for_agent(agent_id)
