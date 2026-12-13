@@ -33,6 +33,7 @@ from simple_agent.application.observer_definition import ObserverDefinition
 from simple_agent.application.session import Session
 from simple_agent.infrastructure.claude.claude_client import ClaudeClientError
 from simple_agent.infrastructure.file_intents import FileIntents
+from simple_agent.infrastructure.subscribe_events import PERSISTED_EVENTS
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.in_memory_event_store import InMemoryEventStore
@@ -137,6 +138,7 @@ class SessionTestBed:
         self._continue_session = False
         self._event_store: EventStore | None = None
         self._custom_event_subscriptions = []
+        self._live_event_subscriptions = []
         self._cancel_on = None
         self._cancel_tab = AgentId("Agent")
         self._quit_on = None
@@ -235,6 +237,11 @@ class SessionTestBed:
         self._custom_event_subscriptions.append((event_type, handler))
         return self
 
+    def on_live_event(self, event_type, handler) -> "SessionTestBed":
+        """Like on_event, but only for what happens now, not the replayed history."""
+        self._live_event_subscriptions.append((event_type, handler))
+        return self
+
     async def run(self) -> SessionTestResult:
         event_bus = SimpleEventBus()
         inboxes = ScriptedInboxes(
@@ -275,16 +282,7 @@ class SessionTestBed:
         def subscribe_persistence():
             if not self._event_store:
                 return
-            for event_type in (
-                UserPromptedEvent,
-                AssistantRespondedEvent,
-                AgentStartedEvent,
-                AgentFinishedEvent,
-                ToolCalledEvent,
-                ToolResultEvent,
-                SessionClearedEvent,
-                ModelChangedEvent,
-            ):
+            for event_type in PERSISTED_EVENTS:
                 event_bus.subscribe(event_type, self._event_store.persist)
 
         key_presses = []
@@ -294,6 +292,8 @@ class SessionTestBed:
             subscribe_persistence()
             for event_type, press in key_presses:
                 event_bus.subscribe(event_type, press)
+            for event_type, handler in self._live_event_subscriptions:
+                event_bus.subscribe(event_type, handler)
 
         agent_library = InMemoryAgentLibrary(
             agent=f"""---

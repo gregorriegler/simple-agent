@@ -165,7 +165,9 @@ async def test_escape_interrupts_a_resumed_subagent(tmp_path):
         .with_llm_responses(["Root is done", cat("hello.txt")])
         .typing_to("Agent/Coding", "Read it again", "")
         .cancelling_when(ToolCalledEvent, on_tab="Agent/Coding")
-        .on_event(SessionInterruptedEvent, lambda e: interrupted.append(e.agent_id))
+        .on_live_event(
+            SessionInterruptedEvent, lambda e: interrupted.append(e.agent_id)
+        )
         .run()
     )
 
