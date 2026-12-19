@@ -23,31 +23,24 @@ class CatTool(BaseTool):
                 required=False,
                 description="Only for very large files: 'start-end' (e.g., '200-400')",
             ),
-            ToolArgument(
-                name="with_line_numbers",
-                type="bool",
-                required=False,
-                description="Optional flag to show line numbers",
-            ),
         ]
     )
     examples = [
         {
             "reasoning": "I want to display a file to see its contents.",
             "filename": "myfile.txt",
-            "result": "     1\tLine 1 of file\n     2\tLine 2 of file",
+            "result": "Line 1 of file\nLine 2 of file",
         },
         {"filename": "huge_dataset.csv", "line_range": "200-400"},
-        {"filename": "script.py", "with_line_numbers": True},
     ]
 
     def _parse_arguments(self, call):
         named = call.named_arguments
         filename = named.get("filename")
         if not filename:
-            return None, None, False, "STDERR: cat: missing file operand"
+            return None, None, "STDERR: cat: missing file operand"
         line_range = named.get("line_range") or None
-        return filename, line_range, named.get("with_line_numbers", False), None
+        return filename, line_range, None
 
     def _validate_range(self, line_range):
         try:
@@ -69,7 +62,7 @@ class CatTool(BaseTool):
         return start_line, end_line, None
 
     async def execute(self, call):
-        filename, line_range, with_line_numbers, error = self._parse_arguments(call)
+        filename, line_range, error = self._parse_arguments(call)
         if error:
             return SingleToolResult(error, status=ToolResultStatus.FAILURE)
 
@@ -77,29 +70,17 @@ class CatTool(BaseTool):
             start_line, end_line, error = self._validate_range(line_range)
             if error:
                 return SingleToolResult(error, status=ToolResultStatus.FAILURE)
-            output, success = self._read_file_range(
-                filename, start_line, end_line, with_line_numbers
-            )
+            output, success = self._read_file_range(filename, start_line, end_line)
             status = ToolResultStatus.SUCCESS if success else ToolResultStatus.FAILURE
             return SingleToolResult(output, status=status)
-        elif with_line_numbers:
-            result = await self.run_command_async("cat", ["-n", filename])
-            status = (
-                ToolResultStatus.SUCCESS
-                if result["success"]
-                else ToolResultStatus.FAILURE
-            )
-            return SingleToolResult(result["output"], status=status)
-        else:
-            result = await self.run_command_async("cat", [filename])
-            status = (
-                ToolResultStatus.SUCCESS
-                if result["success"]
-                else ToolResultStatus.FAILURE
-            )
-            return SingleToolResult(result["output"], status=status)
 
-    def _read_file_range(self, filename, start_line, end_line, with_line_numbers):
+        result = await self.run_command_async("cat", [filename])
+        status = (
+            ToolResultStatus.SUCCESS if result["success"] else ToolResultStatus.FAILURE
+        )
+        return SingleToolResult(result["output"], status=status)
+
+    def _read_file_range(self, filename, start_line, end_line):
         try:
             with open(filename, encoding="utf-8") as f:
                 lines = f.readlines()
@@ -113,22 +94,9 @@ class CatTool(BaseTool):
             if start_idx >= len(lines):
                 return "", True
 
-            return self._format_output(
-                lines, start_idx, end_idx, with_line_numbers
-            ), True
+            return "".join(lines[start_idx:end_idx]).rstrip("\n"), True
 
         except FileNotFoundError:
             return f"STDERR: cat: '{filename}': No such file or directory", False
         except Exception as e:
             return f"STDERR: cat: '{filename}': {str(e)}", False
-
-    def _format_output(self, lines, start_idx, end_idx, with_line_numbers):
-        result_lines = []
-        for i in range(start_idx, end_idx):
-            line = lines[i]
-            if with_line_numbers:
-                result_lines.append(f"{i + 1:6}\t{line}")
-            else:
-                result_lines.append(line)
-
-        return "".join(result_lines).rstrip("\n")

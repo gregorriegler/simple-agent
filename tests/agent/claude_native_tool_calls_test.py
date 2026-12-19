@@ -101,7 +101,7 @@ async def test_native_cat_call_with_a_space_in_the_filename(tmp_path, monkeypatc
                 (
                     "toolu_abc",
                     "cat",
-                    {"filename": "my notes.md", "with_line_numbers": True},
+                    {"filename": "my notes.md", "line_range": "1-1"},
                 )
             ),
             text("done"),
@@ -131,7 +131,7 @@ async def test_continued_session_replays_native_cat_call(tmp_path, monkeypatch):
                 (
                     "toolu_abc",
                     "cat",
-                    {"filename": "my notes.md", "with_line_numbers": True},
+                    {"filename": "my notes.md", "line_range": "1-1"},
                 )
             ),
             text("done"),

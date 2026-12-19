@@ -3,14 +3,10 @@
 from simple_agent.application.tool_library import ToolCall
 
 
-def cat(
-    filename: str, line_range: str = "", with_line_numbers: bool = False
-) -> ToolCall:
+def cat(filename: str, line_range: str = "") -> ToolCall:
     arguments: dict = {"filename": filename}
     if line_range:
         arguments["line_range"] = line_range
-    if with_line_numbers:
-        arguments["with_line_numbers"] = True
     return ToolCall("cat", arguments)
 
 

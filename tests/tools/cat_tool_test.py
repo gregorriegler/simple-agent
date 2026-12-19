@@ -1,6 +1,5 @@
 import pytest
 
-from simple_agent.application.tool_library import ToolCall
 from simple_agent.tools.cat_tool import CatTool
 from tests.test_helpers import create_temp_file, verify_tool
 from tests.tool_calls import cat
@@ -99,22 +98,6 @@ async def test_cat_tool_nonexistent_file_with_range(tool_library):
     await verify_tool(tool_library, cat("/nonexistent/file.txt", "1-5"))
 
 
-async def test_cat_tool_with_line_numbers(tmp_path, tool_library):
-    temp_file = create_temp_file(
-        tmp_path, "test.txt", "Hello world\nSecond line\nThird line"
-    )
-
-    await verify_tool(tool_library, cat(str(temp_file), "", True))
-
-
-async def test_cat_tool_with_line_numbers_and_range(tmp_path, tool_library):
-    temp_file = create_temp_file(
-        tmp_path, "test.txt", "Hello world\nSecond line\nThird line"
-    )
-
-    await verify_tool(tool_library, cat(str(temp_file), "1-2", True))
-
-
 async def test_cat_tool_with_range_no_line_numbers(tmp_path, tool_library):
     temp_file = create_temp_file(
         tmp_path, "test.txt", "Hello world\nSecond line\nThird line"
@@ -123,26 +106,7 @@ async def test_cat_tool_with_range_no_line_numbers(tmp_path, tool_library):
     await verify_tool(tool_library, cat(str(temp_file), "1-2"))
 
 
-async def test_cat_tool_reads_named_arguments(tmp_path):
-    temp_file = create_temp_file(tmp_path, "my notes.md", "Hello world")
-    call = ToolCall(
-        name="cat",
-        named_arguments={"filename": str(temp_file), "with_line_numbers": "true"},
-    )
+async def test_cat_tool_offers_no_line_numbers_flag():
+    names = [argument.name for argument in CatTool.arguments]
 
-    result = await CatTool().execute(call)
-
-    assert result.success
-    assert result.message.strip() == "1\tHello world"
-
-
-async def test_cat_tool_reads_a_native_boolean_flag(tmp_path):
-    temp_file = create_temp_file(tmp_path, "notes.md", "Hello world")
-    call = ToolCall(
-        name="cat",
-        named_arguments={"filename": str(temp_file), "with_line_numbers": True},
-    )
-
-    result = await CatTool().execute(call)
-
-    assert result.message.strip() == "1\tHello world"
+    assert names == ["filename", "line_range"]

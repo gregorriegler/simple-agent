@@ -3,8 +3,8 @@ Agent:       session_started: False
 Agent:         agent_started: Agent test-model agent human_review
 Agent:         user_prompted: show me my notes
 Agent:   assistant_responded:  test-model 0.0%
-Agent:           tool_called: Agent::tool_call::1 cat filename="my notes.md" with_line_numbers=true
-Agent:           tool_result: Agent::tool_call::1      1	Hello world
+Agent:           tool_called: Agent::tool_call::1 cat filename="my notes.md" line_range="1-1"
+Agent:           tool_result: Agent::tool_call::1 Hello world
 Agent:   assistant_responded: done test-model 0.0%
 Agent:        assistant_said: done
 Agent: user_prompt_requested: 
@@ -15,8 +15,8 @@ Agent:         session_ended:
 [Agent]
 user: show me my notes
 assistant:
-  cat filename="my notes.md" with_line_numbers=true
-tool_result:      1	Hello world
+  cat filename="my notes.md" line_range="1-1"
+tool_result: Hello world
 assistant: done
 
 
@@ -46,7 +46,7 @@ assistant: done
         "name": "cat",
         "input": {
           "filename": "my notes.md",
-          "with_line_numbers": true
+          "line_range": "1-1"
         }
       }
     ]
@@ -57,7 +57,7 @@ assistant: done
       {
         "type": "tool_result",
         "tool_use_id": "toolu_abc",
-        "content": "     1\tHello world"
+        "content": "Hello world"
       }
     ]
   }
@@ -77,10 +77,6 @@ assistant: done
         "line_range": {
           "type": "string",
           "description": "Only for very large files: 'start-end' (e.g., '200-400')"
-        },
-        "with_line_numbers": {
-          "type": "boolean",
-          "description": "Optional flag to show line numbers"
         }
       },
       "required": [

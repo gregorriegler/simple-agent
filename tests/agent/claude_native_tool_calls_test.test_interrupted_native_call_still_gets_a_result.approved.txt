@@ -83,10 +83,6 @@ assistant: ok
         "line_range": {
           "type": "string",
           "description": "Only for very large files: 'start-end' (e.g., '200-400')"
-        },
-        "with_line_numbers": {
-          "type": "boolean",
-          "description": "Optional flag to show line numbers"
         }
       },
       "required": [

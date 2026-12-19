@@ -78,9 +78,7 @@ async def test_native_cat_call_with_a_space_in_the_filename(tmp_path, monkeypatc
         [
             completed(
                 {"type": "thought", "signature": "SIG"},
-                function_call(
-                    "cat", {"filename": "my notes.md", "with_line_numbers": "true"}
-                ),
+                function_call("cat", {"filename": "my notes.md", "line_range": "1-1"}),
             ),
             completed(text("done")),
         ]
@@ -107,9 +105,7 @@ async def test_continued_session_replays_native_cat_call(tmp_path, monkeypatch):
         [
             completed(
                 {"type": "thought", "signature": "SIG"},
-                function_call(
-                    "cat", {"filename": "my notes.md", "with_line_numbers": "true"}
-                ),
+                function_call("cat", {"filename": "my notes.md", "line_range": "1-1"}),
             ),
             completed(text("done")),
         ]
@@ -171,9 +167,7 @@ async def test_switching_to_another_model_keeps_the_native_call(tmp_path, monkey
         [
             completed(
                 {"type": "thought", "signature": "SIG"},
-                function_call(
-                    "cat", {"filename": "my notes.md", "with_line_numbers": "true"}
-                ),
+                function_call("cat", {"filename": "my notes.md", "line_range": "1-1"}),
             ),
             completed(text("done")),
         ]
