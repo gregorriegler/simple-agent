@@ -4,7 +4,9 @@ Agent:         agent_started: Agent test-model agent human_review
 Agent:         user_prompted: show me my notes
 Agent:   assistant_responded:  test-model 0.0%
 Agent:           tool_called: Agent::tool_call::1 cat filename="my notes.md" line_range="1-1"
-Agent:           tool_result: Agent::tool_call::1 Hello world
+Agent:           tool_result: Agent::tool_call::1 @@ lines 1-1 @@
+Hello world
+@@ end lines 1-1 @@
 Agent:   assistant_responded: done test-model 0.0%
 Agent:        assistant_said: done
 Agent:        agent_finished: 
@@ -21,7 +23,9 @@ Agent:         session_ended:
 user: show me my notes
 assistant:
   cat filename="my notes.md" line_range="1-1"
-tool_result: Hello world
+tool_result: @@ lines 1-1 @@
+Hello world
+@@ end lines 1-1 @@
 assistant: done
 user: what did it say?
 assistant: done again
@@ -55,7 +59,7 @@ assistant: done again
       {
         "type": "tool_result",
         "tool_use_id": "toolu_abc",
-        "content": "Hello world"
+        "content": "@@ lines 1-1 @@\nHello world\n@@ end lines 1-1 @@"
       }
     ]
   },
@@ -72,7 +76,7 @@ assistant: done again
 [
   {
     "name": "cat",
-    "description": "Display the whole file. Use line_range only for files too large to read in one call.",
+    "description": "Display the whole file. The content is framed by '@@ lines 1-2 @@' and '@@ end lines 1-2 @@' markers that name the lines shown and are not part of the file. Use line_range only for files too large to read in one call.",
     "input_schema": {
       "type": "object",
       "properties": {

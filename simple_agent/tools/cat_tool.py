@@ -7,6 +7,8 @@ class CatTool(BaseTool):
     name = "cat"
     description = (
         "Display the whole file. "
+        "The content is framed by '@@ lines 1-2 @@' and '@@ end lines 1-2 @@' markers "
+        "that name the lines shown and are not part of the file. "
         "Use line_range only for files too large to read in one call."
     )
     arguments = ToolArguments(
@@ -29,7 +31,7 @@ class CatTool(BaseTool):
         {
             "reasoning": "I want to display a file to see its contents.",
             "filename": "myfile.txt",
-            "result": "Line 1 of file\nLine 2 of file",
+            "result": "@@ lines 1-2 @@\nLine 1 of file\nLine 2 of file\n@@ end lines 1-2 @@",
         },
         {"filename": "huge_dataset.csv", "line_range": "200-400"},
     ]
@@ -75,28 +77,31 @@ class CatTool(BaseTool):
             return SingleToolResult(output, status=status)
 
         result = await self.run_command_async("cat", [filename])
-        status = (
-            ToolResultStatus.SUCCESS if result["success"] else ToolResultStatus.FAILURE
-        )
-        return SingleToolResult(result["output"], status=status)
+        if not result["success"]:
+            return SingleToolResult(result["output"], status=ToolResultStatus.FAILURE)
+        content = result["output"]
+        if not content:
+            return SingleToolResult("")
+        return SingleToolResult(self._frame(content, 1, content.count("\n") + 1))
 
     def _read_file_range(self, filename, start_line, end_line):
         try:
             with open(filename, encoding="utf-8") as f:
                 lines = f.readlines()
 
-            if not lines:
+            last_line = min(end_line, len(lines))
+            if start_line > last_line:
                 return "", True
 
-            start_idx = start_line - 1
-            end_idx = min(end_line, len(lines))
-
-            if start_idx >= len(lines):
-                return "", True
-
-            return "".join(lines[start_idx:end_idx]).rstrip("\n"), True
+            content = "".join(lines[start_line - 1 : last_line]).rstrip("\n")
+            return self._frame(content, start_line, last_line), True
 
         except FileNotFoundError:
             return f"STDERR: cat: '{filename}': No such file or directory", False
         except Exception as e:
             return f"STDERR: cat: '{filename}': {str(e)}", False
+
+    @staticmethod
+    def _frame(content, first_line, last_line):
+        shown = f"lines {first_line}-{last_line}"
+        return f"@@ {shown} @@\n{content}\n@@ end {shown} @@"

@@ -11,9 +11,11 @@ file1.txt
 file2.py
 subdir
 Agent:           tool_called: Agent::tool_call::2 cat filename="/tmp/test_path/file2.py"
-Agent:           tool_result: Agent::tool_call::2 def hello():
+Agent:           tool_result: Agent::tool_call::2 @@ lines 1-3 @@
+def hello():
     print('Hello')
     return 42
+@@ end lines 1-3 @@
 Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::3 complete-task answer="summary"
 Agent:           tool_result: Agent::tool_call::3 summary
@@ -32,9 +34,11 @@ file1.txt
 file2.py
 subdir
   cat filename="/tmp/test_path/file2.py"
-tool_result: def hello():
+tool_result: @@ lines 1-3 @@
+def hello():
     print('Hello')
     return 42
+@@ end lines 1-3 @@
 assistant:
   complete-task answer="summary"
 tool_result: summary

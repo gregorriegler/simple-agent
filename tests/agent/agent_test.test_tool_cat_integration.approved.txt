@@ -4,8 +4,10 @@ Agent:         agent_started: Agent stub-model agent human_review
 Agent:         user_prompted: Test message
 Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::1 cat filename="/tmp/test_path/integration_test.txt"
-Agent:           tool_result: Agent::tool_call::1 Integration test content
+Agent:           tool_result: Agent::tool_call::1 @@ lines 1-2 @@
+Integration test content
 Line 2
+@@ end lines 1-2 @@
 Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::2 complete-task answer="summary"
 Agent:           tool_result: Agent::tool_call::2 summary
@@ -18,8 +20,10 @@ Agent:         session_ended:
 user: Test message
 assistant:
   cat filename="/tmp/test_path/integration_test.txt"
-tool_result: Integration test content
+tool_result: @@ lines 1-2 @@
+Integration test content
 Line 2
+@@ end lines 1-2 @@
 assistant:
   complete-task answer="summary"
 tool_result: summary

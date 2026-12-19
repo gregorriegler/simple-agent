@@ -1,5 +1,6 @@
 import pytest
 
+from simple_agent.application.tool_library import ToolCall
 from simple_agent.tools.cat_tool import CatTool
 from tests.test_helpers import create_temp_file, verify_tool
 from tests.tool_calls import cat
@@ -110,3 +111,21 @@ async def test_cat_tool_offers_no_line_numbers_flag():
     names = [argument.name for argument in CatTool.arguments]
 
     assert names == ["filename", "line_range"]
+
+
+async def test_cat_tool_frames_the_whole_file_with_its_line_range(tmp_path):
+    temp_file = create_temp_file(tmp_path, "notes.md", "hello\nworld\n")
+
+    result = await CatTool().execute(ToolCall("cat", {"filename": str(temp_file)}))
+
+    assert result.message == "@@ lines 1-2 @@\nhello\nworld\n@@ end lines 1-2 @@"
+
+
+async def test_cat_tool_frames_a_range_with_the_lines_actually_shown(tmp_path):
+    temp_file = create_temp_file(tmp_path, "notes.md", "one\ntwo\nthree")
+
+    result = await CatTool().execute(
+        ToolCall("cat", {"filename": str(temp_file), "line_range": "2-9"})
+    )
+
+    assert result.message == "@@ lines 2-3 @@\ntwo\nthree\n@@ end lines 2-3 @@"

@@ -2,9 +2,11 @@ Command:
 cat filename="/tmp/test_path/range_test.txt" line_range="5-10"
 
 Result:
+@@ lines 5-10 @@
 Line 5 content
 Line 6 content
 Line 7 content
 Line 8 content
 Line 9 content
 Line 10 content
+@@ end lines 5-10 @@

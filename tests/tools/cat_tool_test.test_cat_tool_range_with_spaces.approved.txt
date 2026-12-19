@@ -2,5 +2,7 @@ Command:
 cat filename="/tmp/test_path spaces.txt" line_range="1 - 2"
 
 Result:
+@@ lines 1-2 @@
 first
 second
+@@ end lines 1-2 @@

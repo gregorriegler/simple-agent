@@ -2,4 +2,6 @@ Command:
 cat filename="/tmp/test_path/single_line_test.txt" line_range="1-1"
 
 Result:
+@@ lines 1-1 @@
 first line content
+@@ end lines 1-1 @@

@@ -2,5 +2,7 @@ Command:
 cat filename="/tmp/test_path with spaces.txt"
 
 Result:
+@@ lines 1-2 @@
 line 1
 line 2
+@@ end lines 1-2 @@

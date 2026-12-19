@@ -4,7 +4,9 @@ Agent:         agent_started: Agent stub-model agent human_review
 Agent:         user_prompted: Read that file
 Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::1 cat filename="/tmp/test_path/testfile.txt"
-Agent:           tool_result: Agent::tool_call::1 Hello world
+Agent:           tool_result: Agent::tool_call::1 @@ lines 1-1 @@
+Hello world
+@@ end lines 1-1 @@
 Agent:         user_prompted: actually, stop
 Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::2 complete-task answer="summary"
@@ -18,7 +20,9 @@ Agent:         session_ended:
 user: Read that file
 assistant:
   cat filename="/tmp/test_path/testfile.txt"
-tool_result: Hello world
+tool_result: @@ lines 1-1 @@
+Hello world
+@@ end lines 1-1 @@
 user: actually, stop
 assistant:
   complete-task answer="summary"

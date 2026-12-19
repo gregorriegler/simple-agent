@@ -19,7 +19,9 @@ Agent/Naming:           tool_result: Agent/Naming::tool_call::1 Suggested: data1
 Agent/Naming:           tool_called: Agent/Naming::tool_call::2 complete-task answer="judged the new file"
 Agent/Naming:           tool_result: Agent/Naming::tool_call::2 judged the new file
 Agent/Naming: user_prompt_requested: 
-Agent:           tool_result: Agent::tool_call::2 Hello
+Agent:           tool_result: Agent::tool_call::2 @@ lines 1-1 @@
+Hello
+@@ end lines 1-1 @@
 Agent:         user_prompted: 💡 Suggestion from the naming observer:
 data1.txt says nothing about its content, call it greeting.txt
 Agent:   assistant_responded: I will rename it. stub-model 0.0%
@@ -50,7 +52,9 @@ assistant:
 tool_result: Suggested: data1.txt says nothing about its content, call it greeting.txt
   complete-task answer="judged the new file"
 tool_result: judged the new file
-tool_result: Hello
+tool_result: @@ lines 1-1 @@
+Hello
+@@ end lines 1-1 @@
 [Agent]
 user: 💡 Suggestion from the naming observer:
 data1.txt says nothing about its content, call it greeting.txt

@@ -72,7 +72,7 @@ assistant: ok
 [
   {
     "name": "cat",
-    "description": "Display the whole file. Use line_range only for files too large to read in one call.",
+    "description": "Display the whole file. The content is framed by '@@ lines 1-2 @@' and '@@ end lines 1-2 @@' markers that name the lines shown and are not part of the file. Use line_range only for files too large to read in one call.",
     "input_schema": {
       "type": "object",
       "properties": {
