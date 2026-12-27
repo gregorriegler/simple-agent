@@ -10,6 +10,8 @@ from simple_agent.application.events import (
     ToolCalledEvent,
 )
 from simple_agent.application.inbox import Inbox
+from simple_agent.application.observer import Observer
+from simple_agent.application.observer_inbox import ObserverInbox
 from simple_agent.application.observers import Observers
 from simple_agent.application.tool_library import ToolCall
 
@@ -26,17 +28,19 @@ class ChangeReporterStub:
         return self._diffs.pop(0) if self._diffs else ""
 
 
-class ObserverStub:
+class RecordingObserver(Observer):
     def __init__(self, name, agent_id=None):
+        super().__init__(agent_id or AgentId(f"Agent/{name}"), ObserverInbox())
         self.name = name
-        self.agent_id = agent_id or AgentId(f"Agent/{name}")
         self.observed = []
         self.closed = False
 
     def observe(self, packet: str) -> None:
+        super().observe(packet)
         self.observed.append(packet)
 
     def close(self) -> None:
+        super().close()
         self.closed = True
 
 
@@ -44,15 +48,15 @@ class ObserverFactoryStub:
     def __init__(self):
         self.created = []
 
-    def __call__(self, name: str) -> ObserverStub:
-        observer = ObserverStub(name)
+    def __call__(self, name: str) -> RecordingObserver:
+        observer = RecordingObserver(name)
         self.created.append(observer)
         return observer
 
     def create_from_history(
         self, agent_id: AgentId, agent_type: AgentType
-    ) -> ObserverStub:
-        observer = ObserverStub(agent_type.raw, agent_id)
+    ) -> RecordingObserver:
+        observer = RecordingObserver(agent_type.raw, agent_id)
         self.created.append(observer)
         return observer
 

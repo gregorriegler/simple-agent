@@ -13,6 +13,7 @@ from .events import (
 )
 from .inbox import Inbox
 from .intent import Intents
+from .observer import Observer
 
 SUGGEST_TOOL = "suggest"
 HANDLED_EVENTS = (
@@ -21,14 +22,6 @@ HANDLED_EVENTS = (
     ConversationClearedEvent,
     ToolCalledEvent,
 )
-
-
-class Observer(Protocol):
-    agent_id: AgentId
-
-    def observe(self, packet: str) -> None: ...
-
-    def close(self) -> None: ...
 
 
 class ObserverSpawner(Protocol):

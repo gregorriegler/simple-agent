@@ -8,6 +8,7 @@ from .agent_type import AgentType
 from .inbox import Inbox
 from .inboxes import Inboxes
 from .llm import Messages
+from .observer import Observer
 from .observer_definition import ObserverDefinition
 from .observer_inbox import ObserverInbox
 from .observer_library import ObserverLibrary
@@ -28,18 +29,6 @@ class ObserverAgentFactory(Protocol):
     def history_of(self, agent_id: AgentId) -> Messages: ...
 
 
-class SpawnedObserver:
-    def __init__(self, agent_id: AgentId, inbox: ObserverInbox):
-        self.agent_id = agent_id
-        self._inbox = inbox
-
-    def observe(self, packet: str) -> None:
-        self._inbox.observe(packet)
-
-    def close(self) -> None:
-        self._inbox.close()
-
-
 class ObserverFactory:
     def __init__(
         self,
@@ -56,14 +45,12 @@ class ObserverFactory:
         self._observed_agent_id = observed_agent_id
         self._suffixer = AgentIdSuffixer()
 
-    def __call__(self, name: str) -> SpawnedObserver:
+    def __call__(self, name: str) -> Observer:
         definition = self._observer_library.read_observer_definition(name)
         observer_id = self._claim_observer_id(definition.agent_name())
         return self._start(observer_id, definition, Messages(), AgentType(name))
 
-    def create_from_history(
-        self, agent_id: AgentId, agent_type: AgentType
-    ) -> SpawnedObserver:
+    def create_from_history(self, agent_id: AgentId, agent_type: AgentType) -> Observer:
         definition = self._observer_library.read_observer_definition(agent_type.raw)
         self._claim_observer_id(definition.agent_name())
         context = self._agent_factory.history_of(agent_id)
@@ -78,7 +65,7 @@ class ObserverFactory:
         definition: ObserverDefinition,
         context: Messages,
         agent_type: AgentType,
-    ) -> SpawnedObserver:
+    ) -> Observer:
         inbox = self._inboxes.assign(observer_id, ObserverInbox())
         observer = self._agent_factory.create_agent(
             observer_id,
@@ -89,4 +76,4 @@ class ObserverFactory:
             on_complete=OnComplete.STOP_AND_WAIT,
         )
         self._agent_task_manager.start_task(observer_id, observer.start())
-        return SpawnedObserver(observer_id, inbox)
+        return Observer(observer_id, inbox)
