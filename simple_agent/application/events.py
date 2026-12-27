@@ -10,7 +10,7 @@ from simple_agent.application.tool_results import ToolResult
 
 @dataclass
 class AgentEvent:
-    agent_id: AgentId | None = None
+    agent_id: AgentId
     event_name: ClassVar[str] = "agent_event"
 
 

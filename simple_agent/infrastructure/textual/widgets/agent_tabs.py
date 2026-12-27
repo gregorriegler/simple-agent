@@ -164,9 +164,7 @@ class AgentTabs(ContentSwitcher):
         )
 
     def handle_event(self, event) -> None:
-        agent_id = getattr(event, "agent_id", None)
-        if agent_id is None:
-            return
+        agent_id = event.agent_id
         if isinstance(event, AgentStartedEvent):
             workspace = self._ensure_agent_tab_exists(
                 agent_id, event.agent_name, event.model

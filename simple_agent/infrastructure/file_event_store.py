@@ -55,7 +55,7 @@ class FileEventStore:
                         data = json.loads(line)
                         event = EventSerializer.from_dict(data)
                         events.append(event)
-                    except (json.JSONDecodeError, ValueError) as error:
+                    except (ValueError, TypeError) as error:
                         logger.warning("Skipping corrupted event line: %s", error)
                         continue
         except Exception as error:

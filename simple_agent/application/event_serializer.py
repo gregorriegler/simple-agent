@@ -121,10 +121,7 @@ class Conversion(NamedTuple):
 
 
 CONVERTED: dict[Any, Conversion] = {
-    AgentId | None: Conversion(
-        lambda agent_id: agent_id.raw if agent_id else None,
-        lambda raw: AgentId(raw) if raw else None,
-    ),
+    AgentId: Conversion(lambda agent_id: agent_id.raw, AgentId),
     AgentType | None: Conversion(
         lambda agent_type: agent_type.raw if agent_type else "",
         lambda raw: AgentType(raw) if raw else None,

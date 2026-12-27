@@ -325,16 +325,15 @@ class TestEventSerializer:
         assert result.result is not None
         assert result.result.cancelled
 
-    def test_deserialize_with_null_agent_id(self):
+    def test_an_event_without_an_agent_cannot_be_read(self):
         data = {
             "type": "UserPromptedEvent",
             "agent_id": None,
             "input_text": "Hello",
         }
 
-        result = EventSerializer.from_dict(data)
-
-        assert result.agent_id is None
+        with pytest.raises(ValueError, match="Agent ID cannot be empty"):
+            EventSerializer.from_dict(data)
 
     def test_deserialize_unknown_event_type_raises(self):
         data = {

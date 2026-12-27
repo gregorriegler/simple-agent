@@ -1,6 +1,7 @@
 import pytest
 from approvaltests import verify
 
+from simple_agent.application.agent_id import AgentId
 from simple_agent.application.events import ErrorEvent
 from tests.session_test_bed import SessionTestBed
 
@@ -17,7 +18,7 @@ async def test_slash_model_command_usage_error():
     result = await session.run()
 
     result.assert_event_occured(
-        ErrorEvent(message="Usage: /model <model-name>"), times=1
+        ErrorEvent(AgentId("Agent"), "Usage: /model <model-name>"), times=1
     )
 
 

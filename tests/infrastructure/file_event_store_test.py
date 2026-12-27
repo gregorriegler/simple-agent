@@ -1,3 +1,5 @@
+import pytest
+
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.events import (
     AgentFinishedEvent,
@@ -97,6 +99,19 @@ class TestFileEventStore:
         assert isinstance(events[3], AgentFinishedEvent)
         assert isinstance(events[4], ToolResultEvent)
         assert isinstance(events[5], ConversationClearedEvent)
+
+    @pytest.mark.parametrize("agent_id", ["", '"agent_id": null, ', '"agent_id": "", '])
+    def test_skips_only_the_line_that_belongs_to_no_agent(self, tmp_path, agent_id):
+        store = FileEventStore(tmp_path)
+        store.persist(UserPromptedEvent(AgentId("Agent"), "before"))
+        with open(tmp_path / "events.jsonl", "a", encoding="utf-8") as f:
+            f.write(f'{{"type": "UserPromptedEvent", {agent_id}"input_text": "?"}}\n')
+        store.persist(UserPromptedEvent(AgentId("Agent"), "after"))
+
+        assert store.load_all_events() == [
+            UserPromptedEvent(AgentId("Agent"), "before"),
+            UserPromptedEvent(AgentId("Agent"), "after"),
+        ]
 
     def test_handles_corrupted_lines_gracefully(self, tmp_path):
         store = FileEventStore(tmp_path)

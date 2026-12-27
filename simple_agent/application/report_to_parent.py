@@ -22,11 +22,11 @@ class ReportToParent:
                 self._report(event)
 
     def _remember(self, event: AgentStartedEvent) -> None:
-        if event.agent_id and event.on_complete is OnComplete.CLOSE:
+        if event.on_complete is OnComplete.CLOSE:
             self._in_background.add(event.agent_id)
 
     def _report(self, event: AgentFinishedEvent) -> None:
-        if event.agent_id is None or event.agent_id not in self._in_background:
+        if event.agent_id not in self._in_background:
             return
         self._in_background.discard(event.agent_id)
         parent = event.agent_id.parent()

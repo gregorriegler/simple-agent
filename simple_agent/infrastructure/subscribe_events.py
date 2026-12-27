@@ -31,7 +31,7 @@ class CleanupFinishedSubagent:
         self._agent_state_cleanup = agent_state_cleanup
 
     def handle(self, event: AgentFinishedEvent) -> None:
-        if event.agent_id and event.agent_id.has_parent():
+        if event.agent_id.has_parent():
             self._agent_state_cleanup.cleanup_for_agent(event.agent_id)
 
 
@@ -40,8 +40,7 @@ class CleanupClearedAgent:
         self._agent_state_cleanup = agent_state_cleanup
 
     def handle(self, event: ConversationClearedEvent) -> None:
-        if event.agent_id:
-            self._agent_state_cleanup.cleanup_for_agent(event.agent_id)
+        self._agent_state_cleanup.cleanup_for_agent(event.agent_id)
 
 
 class PostToApp:
@@ -67,7 +66,7 @@ class RotateSession:
         self._event_store = event_store
 
     def handle(self, event: ConversationClearedEvent) -> None:
-        if event.agent_id is None or event.agent_id.has_parent():
+        if event.agent_id.has_parent():
             return
         events = self._event_store.load_events(event.agent_id)
         self._session.rotate()
