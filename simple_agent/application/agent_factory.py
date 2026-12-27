@@ -22,7 +22,7 @@ from simple_agent.application.llm import LLMProvider, Messages
 from simple_agent.application.observation import Observation
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.project_tree import ProjectTree
-from simple_agent.application.running_subagent import RunningSubagent
+from simple_agent.application.spawned_subagent import SpawnedSubagent
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.tool_library_factory import (
     ToolContext,
@@ -65,7 +65,7 @@ class AgentFactory:
     def create_spawner(self, parent_agent_id: AgentId) -> SubagentSpawner:
         def spawn(
             agent_type: AgentType, task_description: str, background: bool = False
-        ) -> RunningSubagent:
+        ) -> SpawnedSubagent:
             definition = self._agent_library.read_agent_definition(agent_type)
             agent_id = parent_agent_id.create_subagent_id(
                 definition.agent_name(), self._agent_suffixer
@@ -81,7 +81,7 @@ class AgentFactory:
                 on_complete=OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
             )
             task = self._agent_task_manager.start_task(agent_id, subagent.start())
-            return RunningSubagent(task, inbox)
+            return SpawnedSubagent(task, inbox)
 
         return spawn
 
