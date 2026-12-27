@@ -1,7 +1,7 @@
 import asyncio
 
 from simple_agent.application.agent_types import AgentTypes
-from simple_agent.application.spawned_subagent import SpawnedSubagent
+from simple_agent.application.subagent import Subagent
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.tool_library import ToolArgument, ToolArguments
 from simple_agent.application.tool_results import (
@@ -108,7 +108,7 @@ class SubagentTool(BaseTool):
             )
 
     @staticmethod
-    async def _wait_for(subagent: SpawnedSubagent) -> ToolResult:
+    async def _wait_for(subagent: Subagent) -> ToolResult:
         try:
             return await subagent.result()
         except asyncio.CancelledError:

@@ -4,7 +4,7 @@ from simple_agent.application.inbox import Inbox
 from simple_agent.application.tool_results import ToolResult
 
 
-class SpawnedSubagent:
+class Subagent:
     def __init__(self, task: "asyncio.Task[ToolResult]", inbox: Inbox):
         self._task = task
         self._inbox = inbox
