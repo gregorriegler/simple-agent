@@ -22,7 +22,6 @@ from simple_agent.application.llm import LLMProvider, Messages
 from simple_agent.application.observation import Observation
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.project_tree import ProjectTree
-from simple_agent.application.subagent import Subagent
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.tool_library_factory import (
     ToolContext,
@@ -63,27 +62,13 @@ class AgentFactory:
         return inbox
 
     def create_spawner(self, parent_agent_id: AgentId) -> SubagentSpawner:
-        def spawn(
-            agent_type: AgentType, task_description: str, background: bool = False
-        ) -> Subagent:
-            definition = self._agent_library.read_agent_definition(agent_type)
-            agent_id = parent_agent_id.create_subagent_id(
-                definition.agent_name(), self._agent_suffixer
-            )
-            context = self.history_of(agent_id)
-            inbox = self.create_inbox(agent_id, task_description)
-            agent = self.create_agent(
-                agent_id,
-                definition,
-                context,
-                agent_type,
-                inbox=inbox,
-                on_complete=OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
-            )
-            task = self._agent_task_manager.start_task(agent_id, agent.start())
-            return Subagent(task, inbox)
-
-        return spawn
+        return SubagentSpawner(
+            self,
+            self._agent_library,
+            self._agent_task_manager,
+            parent_agent_id,
+            self._agent_suffixer,
+        )
 
     def history_of(self, agent_id: AgentId) -> Messages:
         events = self._event_store.load_events(agent_id)

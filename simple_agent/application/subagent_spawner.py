@@ -1,10 +1,48 @@
-from typing import Protocol
+from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+from simple_agent.application.agent_id import AgentId, AgentIdSuffixer
+from simple_agent.application.agent_library import AgentLibrary
+from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
+from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.subagent import Subagent
 
+if TYPE_CHECKING:
+    from simple_agent.application.agent_factory import AgentFactory
 
-class SubagentSpawner(Protocol):
+
+class SubagentSpawner:
+    def __init__(
+        self,
+        agent_factory: AgentFactory,
+        agent_library: AgentLibrary,
+        agent_task_manager: AgentTaskManager,
+        parent_agent_id: AgentId,
+        suffixer: AgentIdSuffixer,
+    ):
+        self._agent_factory = agent_factory
+        self._agent_library = agent_library
+        self._agent_task_manager = agent_task_manager
+        self._parent_agent_id = parent_agent_id
+        self._suffixer = suffixer
+
     def __call__(
         self, agent_type: AgentType, task_description: str, background: bool = False
-    ) -> Subagent: ...
+    ) -> Subagent:
+        definition = self._agent_library.read_agent_definition(agent_type)
+        agent_id = self._parent_agent_id.create_subagent_id(
+            definition.agent_name(), self._suffixer
+        )
+        inbox = self._agent_factory.create_inbox(agent_id, task_description)
+        agent = self._agent_factory.create_agent(
+            agent_id,
+            definition,
+            self._agent_factory.history_of(agent_id),
+            agent_type,
+            inbox=inbox,
+            on_complete=OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
+        )
+        task = self._agent_task_manager.start_task(agent_id, agent.start())
+        return Subagent(task, inbox)
