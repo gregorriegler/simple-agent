@@ -129,3 +129,15 @@ async def test_cat_tool_frames_a_range_with_the_lines_actually_shown(tmp_path):
     )
 
     assert result.message == "@@ lines 2-3 @@\ntwo\nthree\n@@ end lines 2-3 @@"
+
+
+@pytest.mark.parametrize("line_range", [None, "1-2"])
+async def test_cat_tool_shows_windows_line_endings_as_plain_ones(tmp_path, line_range):
+    temp_file = tmp_path / "windows.txt"
+    temp_file.write_bytes(b"hello\r\nworld\r\n")
+
+    result = await CatTool().execute(
+        ToolCall("cat", {"filename": str(temp_file), "line_range": line_range})
+    )
+
+    assert result.message == "@@ lines 1-2 @@\nhello\nworld\n@@ end lines 1-2 @@"

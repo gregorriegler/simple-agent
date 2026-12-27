@@ -1,3 +1,5 @@
+import io
+
 from ..application.tool_library import ToolArgument, ToolArguments
 from ..application.tool_results import SingleToolResult, ToolResultStatus
 from .base_tool import BaseTool
@@ -79,10 +81,14 @@ class CatTool(BaseTool):
         result = await self.run_command_async("cat", [filename])
         if not result["success"]:
             return SingleToolResult(result["output"], status=ToolResultStatus.FAILURE)
-        content = result["output"]
+        content = self._with_plain_line_endings(result["output"])
         if not content:
             return SingleToolResult("")
         return SingleToolResult(self._frame(content, 1, content.count("\n") + 1))
+
+    @staticmethod
+    def _with_plain_line_endings(text):
+        return io.StringIO(text, newline=None).read().rstrip("\n")
 
     def _read_file_range(self, filename, start_line, end_line):
         try:
