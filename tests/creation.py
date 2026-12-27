@@ -145,7 +145,6 @@ def create_session(
         inboxes=inboxes,
         event_store=event_store,
         history_display=history_display or EventSpy(),
-        agent_task_manager=agent_task_manager,
         observation=observation,
     )
 

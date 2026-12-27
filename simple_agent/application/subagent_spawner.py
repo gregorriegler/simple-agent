@@ -46,3 +46,11 @@ class SubagentSpawner:
         )
         task = self._agent_task_manager.start_task(agent_id, agent.start())
         return Subagent(task, inbox)
+
+    def resume(
+        self, agent_id: AgentId, agent_type: AgentType, on_complete: OnComplete
+    ) -> None:
+        agent = self._agent_factory.create_agent_from_history(
+            agent_id, agent_type, on_complete
+        )
+        self._agent_task_manager.start_task(agent_id, agent.start())

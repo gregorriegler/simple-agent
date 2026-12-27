@@ -165,7 +165,6 @@ async def _run_main(
         inboxes=inboxes,
         event_store=event_store,
         history_display=PostToApp(textual_app),
-        agent_task_manager=agent_task_manager,
         on_replay_complete=textual_app.end_replay,
         observation=observation,
     )

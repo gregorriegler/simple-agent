@@ -2,7 +2,6 @@ from collections.abc import Callable
 
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
-from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.checkpoint_detector import CheckpointDetector
 from simple_agent.application.event_bus import EventBus, EventHandler
@@ -25,7 +24,6 @@ class Session:
         inboxes: Inboxes,
         event_store: EventStore,
         history_display: EventHandler[AgentEvent],
-        agent_task_manager: AgentTaskManager,
         observation: Observation | None,
         on_replay_complete: Callable[[], None] | None = None,
     ):
@@ -35,7 +33,6 @@ class Session:
         self._agent_factory = agent_factory
         self._event_store = event_store
         self._history_display = history_display
-        self._agent_task_manager = agent_task_manager
         self._on_replay_complete = on_replay_complete
         self._observation = observation
         self._checkpoint_detector = CheckpointDetector(event_bus)
@@ -77,14 +74,12 @@ class Session:
                 self._starting_agent_id, self._starting_agent_type
             )
 
+        spawner = self._agent_factory.create_spawner(self._starting_agent_id)
         for event in unfinished_subagents:
             if event.agent_id is None or event.agent_type is None:
                 continue
             if self._resumed_as_observer(event.agent_id, event.agent_type):
                 continue
-            subagent = self._agent_factory.create_agent_from_history(
-                event.agent_id, event.agent_type, event.on_complete
-            )
-            self._agent_task_manager.start_task(event.agent_id, subagent.start())
+            spawner.resume(event.agent_id, event.agent_type, event.on_complete)
 
         await agent.start()
