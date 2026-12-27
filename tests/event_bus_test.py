@@ -7,6 +7,7 @@ from simple_agent.application.events import (
     ToolResultEvent,
 )
 from simple_agent.application.tool_results import SingleToolResult
+from tests.event_creation import create_event
 from tests.event_handlers import Call
 
 
@@ -18,7 +19,7 @@ class TestSimpleEventBus:
         event_bus.subscribe(AssistantRespondedEvent, handler1)
         event_bus.subscribe(AssistantRespondedEvent, handler2)
 
-        event = AssistantRespondedEvent(AgentId("agent"), "test_data")
+        event = create_event(AssistantRespondedEvent, AgentId("agent"), "test_data")
         event_bus.publish(event)
 
         assert handler1.handled == [event]
@@ -38,7 +39,7 @@ class TestSimpleEventBus:
     def test_subscribing_to_agent_event_receives_every_event(self):
         event_bus = SimpleEventBus()
         handler = RecordingHandler()
-        responded = AssistantRespondedEvent(AgentId("agent"), "message")
+        responded = create_event(AssistantRespondedEvent, AgentId("agent"), "message")
         ended = SessionEndedEvent(AgentId("agent"))
         event_bus.subscribe(AgentEvent, handler)
 
@@ -55,7 +56,9 @@ class TestSimpleEventBus:
             AssistantRespondedEvent, Call(lambda event: called.append("responded"))
         )
 
-        event_bus.publish(AssistantRespondedEvent(AgentId("agent"), "message"))
+        event_bus.publish(
+            create_event(AssistantRespondedEvent, AgentId("agent"), "message")
+        )
 
         assert called == ["every", "responded"]
 
@@ -65,7 +68,9 @@ class TestSimpleEventBus:
         event_bus.subscribe(AssistantRespondedEvent, handler)
 
         event_bus.unsubscribe(AssistantRespondedEvent, handler)
-        event_bus.publish(AssistantRespondedEvent(AgentId("agent"), "message"))
+        event_bus.publish(
+            create_event(AssistantRespondedEvent, AgentId("agent"), "message")
+        )
 
         assert handler.handled == []
 
@@ -76,7 +81,9 @@ class TestSimpleEventBus:
         event_bus.subscribe(AssistantRespondedEvent, once)
         event_bus.subscribe(AssistantRespondedEvent, after)
 
-        event_bus.publish(AssistantRespondedEvent(AgentId("agent"), "message"))
+        event_bus.publish(
+            create_event(AssistantRespondedEvent, AgentId("agent"), "message")
+        )
 
         assert len(once.handled) == 1
         assert len(after.handled) == 1
@@ -84,7 +91,7 @@ class TestSimpleEventBus:
     def test_publish_calls_handle_on_a_subscribed_handler_object(self):
         event_bus = SimpleEventBus()
         handler = RecordingHandler()
-        event = AssistantRespondedEvent(AgentId("agent"), "message")
+        event = create_event(AssistantRespondedEvent, AgentId("agent"), "message")
 
         event_bus.subscribe(AssistantRespondedEvent, handler)
         event_bus.publish(event)

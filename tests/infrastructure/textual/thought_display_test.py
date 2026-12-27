@@ -11,6 +11,7 @@ from simple_agent.application.events import (
 )
 from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.textual.widgets.tool_log import ToolLog
+from tests.event_creation import create_event
 from tests.infrastructure.textual.conftest import StubTool
 from tests.infrastructure.textual.test_utils import dump_ui_state, eventually
 
@@ -33,7 +34,9 @@ async def test_a_thought_is_shown_in_the_tool_log_before_the_call_it_led_to(
 
     async with app.run_test(size=(80, 24)) as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(
             AssistantThoughtEvent(agent_id, "The file is small, I will read it whole.")
@@ -60,7 +63,9 @@ async def test_the_left_border_runs_past_the_header_down_the_expanded_content(
 
     async with app.run_test(size=(80, 24)) as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         event_bus.publish(ToolCalledEvent(agent_id, "call-1", StubTool()))
         event_bus.publish(
             ToolResultEvent(agent_id, "call-1", SingleToolResult("all good"))

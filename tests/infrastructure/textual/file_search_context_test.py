@@ -6,6 +6,7 @@ from simple_agent.application.events import AgentStartedEvent, UserPromptedEvent
 from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 from simple_agent.tools.all_tools import TOOL_DECLARATIONS
+from tests.event_creation import create_event
 
 
 class StubUserInput:
@@ -159,7 +160,9 @@ async def test_user_prompted_event_display_compaction():
 
         # Create the agent tab first
         app.on_domain_event_message(
-            DomainEventMessage(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+            DomainEventMessage(
+                create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+            )
         )
         await pilot.pause()
 

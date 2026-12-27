@@ -18,6 +18,7 @@ from simple_agent.application.events import (
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.tool_library import ToolCall
 from simple_agent.application.tool_results import SingleToolResult, ToolResultStatus
+from tests.event_creation import create_event
 
 
 class TestEventSerializer:
@@ -141,9 +142,7 @@ class TestEventSerializer:
         assert result.model == "claude-sonnet-4-20250514"
         assert result.on_complete is OnComplete.CLOSE
 
-    def test_deserialize_agent_started_event_without_on_complete_defaults_to_human_review(
-        self,
-    ):
+    def test_an_event_with_a_missing_field_cannot_be_read(self):
         data = {
             "type": "AgentStartedEvent",
             "agent_id": "Agent/Coding",
@@ -152,13 +151,11 @@ class TestEventSerializer:
             "agent_type": "coding",
         }
 
-        result = EventSerializer.from_dict(data)
-
-        assert isinstance(result, AgentStartedEvent)
-        assert result.on_complete is OnComplete.HUMAN_REVIEW
+        with pytest.raises(TypeError, match="on_complete"):
+            EventSerializer.from_dict(data)
 
     def test_serialize_agent_finished_event(self):
-        event = AgentFinishedEvent(agent_id=AgentId("Agent/Coding"))
+        event = create_event(AgentFinishedEvent, agent_id=AgentId("Agent/Coding"))
 
         result = EventSerializer.to_dict(event)
 
@@ -282,19 +279,21 @@ class TestEventSerializer:
     def test_round_trip_preserves_data(self):
         events = [
             UserPromptedEvent(agent_id=AgentId("Agent"), input_text="Test"),
-            AssistantRespondedEvent(
+            create_event(
+                AssistantRespondedEvent,
                 agent_id=AgentId("Agent"),
                 response="Response",
                 model="model",
                 input_tokens=500,
             ),
-            AgentStartedEvent(
+            create_event(
+                AgentStartedEvent,
                 agent_id=AgentId("Agent/Sub"),
                 agent_name="Sub",
                 model="model",
                 agent_type=AgentType("coding"),
             ),
-            AgentFinishedEvent(agent_id=AgentId("Agent/Sub")),
+            create_event(AgentFinishedEvent, agent_id=AgentId("Agent/Sub")),
             ToolResultEvent(
                 agent_id=AgentId("Agent"),
                 call_id="call-1",

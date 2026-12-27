@@ -127,10 +127,7 @@ class Conversion(NamedTuple):
 
 CONVERTED: dict[Any, Conversion] = {
     AgentId: Conversion(lambda agent_id: agent_id.raw, AgentId),
-    AgentType | None: Conversion(
-        lambda agent_type: agent_type.raw if agent_type else "",
-        lambda raw: AgentType(raw) if raw else None,
-    ),
+    AgentType: Conversion(lambda agent_type: agent_type.raw, AgentType),
     OnComplete: Conversion(lambda on_complete: on_complete.value, OnComplete),
     dict[str, ToolCall]: Conversion(_calls_to_list, _calls_from_list),
 }

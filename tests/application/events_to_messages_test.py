@@ -19,6 +19,7 @@ from simple_agent.application.llm import (
 from simple_agent.application.tool_library import ToolCall
 from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.application.tools_executor import INTERRUPTED_RESULT
+from tests.event_creation import create_event
 
 
 class TestEventsToMessages:
@@ -34,7 +35,8 @@ class TestEventsToMessages:
     def test_converts_assistant_responded_to_assistant_message(self):
         agent_id = AgentId("Agent")
         events = [
-            AssistantRespondedEvent(
+            create_event(
+                AssistantRespondedEvent,
                 agent_id=agent_id,
                 response="Hi there!",
                 model="test-model",
@@ -65,7 +67,9 @@ class TestEventsToMessages:
         agent_id = AgentId("Agent")
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="First"),
-            AssistantRespondedEvent(agent_id=agent_id, response="Response"),
+            create_event(
+                AssistantRespondedEvent, agent_id=agent_id, response="Response"
+            ),
             ConversationClearedEvent(agent_id=agent_id),
             UserPromptedEvent(agent_id=agent_id, input_text="After clear"),
         ]
@@ -81,7 +85,9 @@ class TestEventsToMessages:
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="For Agent"),
             UserPromptedEvent(agent_id=other_id, input_text="For Other"),
-            AssistantRespondedEvent(agent_id=agent_id, response="Agent response"),
+            create_event(
+                AssistantRespondedEvent, agent_id=agent_id, response="Agent response"
+            ),
         ]
 
         messages = events_to_messages(events, agent_id)
@@ -96,9 +102,11 @@ class TestEventsToMessages:
     def test_ignores_agent_started_and_finished_events(self):
         agent_id = AgentId("Agent")
         events = [
-            AgentStartedEvent(agent_id=agent_id, agent_name="Agent", model="model"),
+            create_event(
+                AgentStartedEvent, agent_id=agent_id, agent_name="Agent", model="model"
+            ),
             UserPromptedEvent(agent_id=agent_id, input_text="Hello"),
-            AgentFinishedEvent(agent_id=agent_id),
+            create_event(AgentFinishedEvent, agent_id=agent_id),
         ]
 
         messages = events_to_messages(events, agent_id)
@@ -111,7 +119,8 @@ class TestEventsToMessages:
         call = ToolCall("bash", {"command": "ls /"})
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="Do something"),
-            AssistantRespondedEvent(
+            create_event(
+                AssistantRespondedEvent,
                 agent_id=agent_id,
                 response="I'll use a tool",
                 tool_calls={"call-1": call},
@@ -121,7 +130,9 @@ class TestEventsToMessages:
                 call_id="call-1",
                 result=SingleToolResult(message="file1.txt\nfile2.txt"),
             ),
-            AssistantRespondedEvent(agent_id=agent_id, response="Found 2 files"),
+            create_event(
+                AssistantRespondedEvent, agent_id=agent_id, response="Found 2 files"
+            ),
         ]
 
         messages = events_to_messages(events, agent_id)
@@ -149,8 +160,11 @@ class TestEventsToMessages:
         )
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="show my notes"),
-            AssistantRespondedEvent(
-                agent_id=agent_id, response="", tool_calls={"call-1": call}
+            create_event(
+                AssistantRespondedEvent,
+                agent_id=agent_id,
+                response="",
+                tool_calls={"call-1": call},
             ),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolResultEvent(
@@ -158,7 +172,7 @@ class TestEventsToMessages:
                 call_id="call-1",
                 result=SingleToolResult(message="Hello world"),
             ),
-            AssistantRespondedEvent(agent_id=agent_id, response="done"),
+            create_event(AssistantRespondedEvent, agent_id=agent_id, response="done"),
         ]
 
         messages = events_to_messages(events, agent_id)
@@ -175,8 +189,11 @@ class TestEventsToMessages:
         call = ToolCall("complete-task", {"answer": "done"})
         events = [
             AssistantThoughtEvent(agent_id=agent_id, thought="wrapping up"),
-            AssistantRespondedEvent(
-                agent_id=agent_id, response="All green.", tool_calls={"call-1": call}
+            create_event(
+                AssistantRespondedEvent,
+                agent_id=agent_id,
+                response="All green.",
+                tool_calls={"call-1": call},
             ),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolResultEvent(
@@ -196,7 +213,8 @@ class TestEventsToMessages:
         first = ToolCall("bash", {"command": "ls"})
         second = ToolCall("bash", {"command": "pwd"})
         events = [
-            AssistantRespondedEvent(
+            create_event(
+                AssistantRespondedEvent,
                 agent_id=agent_id,
                 response="on it",
                 tool_calls={"call-1": first, "call-2": second},
@@ -223,8 +241,11 @@ class TestEventsToMessages:
         agent_id = AgentId("Agent")
         call = ToolCall("bash", {"command": "sleep 5"})
         events = [
-            AssistantRespondedEvent(
-                agent_id=agent_id, response="", tool_calls={"call-1": call}
+            create_event(
+                AssistantRespondedEvent,
+                agent_id=agent_id,
+                response="",
+                tool_calls={"call-1": call},
             ),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolCancelledEvent(agent_id=agent_id, call_id="call-1"),

@@ -10,6 +10,7 @@ from simple_agent.application.inbox import Inbox
 from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.llm import Messages
 from simple_agent.application.observer_spawner import ObserverSpawner
+from tests.event_creation import create_event
 from tests.observer_stubs import ObserverLibraryStub
 from tests.system_prompt_generator_test import GroundRulesStub
 from tests.test_helpers import EmbeddedContentStub
@@ -49,7 +50,7 @@ async def test_a_finished_agents_observers_cannot_be_resumed(create_observation)
     observation = create_observation(event_bus)
     observation.watch(AGENT, observed_by(["naming"]), Inbox(), factory)
 
-    event_bus.publish(AgentFinishedEvent(AGENT))
+    event_bus.publish(create_event(AgentFinishedEvent, AGENT))
     resumed = observation.resume(AgentId("Agent/Naming"), AgentType("naming"))
 
     assert not resumed

@@ -19,6 +19,7 @@ from simple_agent.application.llm import AssistantMessage, SystemMessage
 from simple_agent.application.llm_stub import StubLLM, says
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from simple_agent.infrastructure.file_session_storage import FileSessionStorage
+from tests.event_creation import create_event
 from tests.session_test_bed import CapturingLLM, SessionTestBed
 from tests.tool_calls import bash, cat, complete_task, subagent
 from tests.transcript import render_messages
@@ -30,7 +31,8 @@ async def test_continued_session_loads_previous_messages_into_llm(tmp_path):
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=agent_id, input_text="Hello"))
     event_store.persist(
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="Hi there!",
             model="test-model",
@@ -61,24 +63,31 @@ async def test_continued_session_restores_subagent_messages(tmp_path):
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=parent_id, input_text="Parent task"))
     event_store.persist(
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=parent_id,
             response="Starting subagent",
         )
     )
     event_store.persist(
-        AgentStartedEvent(agent_id=subagent_id, agent_name="Coding", model="test-model")
+        create_event(
+            AgentStartedEvent,
+            agent_id=subagent_id,
+            agent_name="Coding",
+            model="test-model",
+        )
     )
     event_store.persist(
         UserPromptedEvent(agent_id=subagent_id, input_text="Do something")
     )
     event_store.persist(
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=subagent_id,
             response="Subagent previous work",
         )
     )
-    event_store.persist(AgentFinishedEvent(agent_id=subagent_id))
+    event_store.persist(create_event(AgentFinishedEvent, agent_id=subagent_id))
 
     capturing_llm = CapturingLLM()
     capturing_llm.set_responses(
@@ -130,7 +139,7 @@ async def test_a_subagent_running_when_the_user_quits_is_resumed(tmp_path):
 async def test_a_subagent_started_again_after_it_finished_is_resumed(tmp_path):
     event_store = FileEventStore(tmp_path)
     event_store.persist(coding_subagent_started())
-    event_store.persist(AgentFinishedEvent(agent_id=CODING))
+    event_store.persist(create_event(AgentFinishedEvent, agent_id=CODING))
     event_store.persist(coding_subagent_started())
 
     result = (
@@ -144,7 +153,8 @@ CODING = AgentId("Agent/Coding")
 
 
 def coding_subagent_started():
-    return AgentStartedEvent(
+    return create_event(
+        AgentStartedEvent,
         agent_id=CODING,
         agent_name="Coding",
         model="test-model",

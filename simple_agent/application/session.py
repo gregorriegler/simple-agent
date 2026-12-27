@@ -71,8 +71,6 @@ class Session:
 
         spawner = self._agent_factory.create_spawner(self._starting_agent_id)
         for event in unfinished_subagents:
-            if event.agent_type is None:
-                continue
             if self._observation.resume(event.agent_id, event.agent_type):
                 continue
             spawner.resume(event.agent_id, event.agent_type, event.on_complete)

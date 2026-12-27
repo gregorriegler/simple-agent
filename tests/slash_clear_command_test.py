@@ -11,6 +11,7 @@ from simple_agent.application.events import (
     UserPromptRequestedEvent,
 )
 from simple_agent.application.llm import Messages, SystemMessage
+from tests.event_creation import create_event
 from tests.session_test_bed import SessionTestBed
 from tests.tool_calls import complete_task, create_file
 
@@ -83,7 +84,7 @@ async def test_slash_clear_command_closes_open_observers(tmp_path, monkeypatch):
     result.assert_events_occured(
         ConversationClearedEvent(AgentId("Agent")),
         SessionEndedEvent(observer_id),
-        AgentFinishedEvent(observer_id),
+        create_event(AgentFinishedEvent, observer_id),
     )
 
 
@@ -95,10 +96,14 @@ async def test_slash_clear_command_closes_resumed_observers():
         SessionTestBed()
         .observed_by(["naming"])
         .with_events(
-            AgentStartedEvent(
-                agent_id=parent_id, agent_name="Agent", model="test-model"
+            create_event(
+                AgentStartedEvent,
+                agent_id=parent_id,
+                agent_name="Agent",
+                model="test-model",
             ),
-            AgentStartedEvent(
+            create_event(
+                AgentStartedEvent,
                 agent_id=observer_id,
                 agent_name="Naming",
                 model="test-model",
@@ -116,5 +121,5 @@ async def test_slash_clear_command_closes_resumed_observers():
     result.assert_events_occured(
         ConversationClearedEvent(parent_id),
         SessionEndedEvent(observer_id),
-        AgentFinishedEvent(observer_id),
+        create_event(AgentFinishedEvent, observer_id),
     )

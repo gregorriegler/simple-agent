@@ -20,6 +20,7 @@ from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 from simple_agent.infrastructure.textual.widgets.tool_log import ToolLog
 from simple_agent.tools.all_tools import TOOL_DECLARATIONS
+from tests.event_creation import create_event
 from tests.infrastructure.textual.test_utils import dump_ascii_screen, dump_ui_state
 
 
@@ -109,7 +110,9 @@ async def test_golden_happy_path_flow(tmp_path, monkeypatch):
             DomainEventMessage(UserPromptedEvent(agent_id, "Hello"))
         )
         app.on_domain_event_message(
-            DomainEventMessage(AssistantRespondedEvent(agent_id, "Hi there!"))
+            DomainEventMessage(
+                create_event(AssistantRespondedEvent, agent_id, "Hi there!")
+            )
         )
         await pilot.pause()
         capture_step("Assistant Reply")

@@ -23,6 +23,7 @@ from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 from simple_agent.infrastructure.textual.widgets.tool_log import ToolLog
 from simple_agent.tools.all_tools import TOOL_DECLARATIONS
+from tests.event_creation import create_event
 from tests.infrastructure.textual.test_utils import (
     MockUserInput,
     dump_ascii_screen,
@@ -84,14 +85,21 @@ async def test_golden_complex_scenarios(tmp_path, monkeypatch):
         # --- Scenario: Subagents ---
         sub_agent_id = AgentId("SubAgent", root=tmp_path)
         app.on_domain_event_message(
-            DomainEventMessage(AgentStartedEvent(sub_agent_id, "SubAgent", "gpt-4"))
+            DomainEventMessage(
+                create_event(AgentStartedEvent, sub_agent_id, "SubAgent", "gpt-4")
+            )
         )
         await pilot.pause()
         capture_step("SubAgent Started")
 
         app.on_domain_event_message(
             DomainEventMessage(
-                AssistantRespondedEvent(sub_agent_id, "Hello from SubAgent", "gpt-4")
+                create_event(
+                    AssistantRespondedEvent,
+                    sub_agent_id,
+                    "Hello from SubAgent",
+                    "gpt-4",
+                )
             )
         )
         await pilot.pause()

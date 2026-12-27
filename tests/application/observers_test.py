@@ -14,6 +14,7 @@ from simple_agent.application.observer import Observer
 from simple_agent.application.observer_inbox import ObserverInbox
 from simple_agent.application.observers import Observers
 from simple_agent.application.tool_library import ToolCall
+from tests.event_creation import create_event
 
 AGENT = AgentId("Agent")
 DIFF = "diff --git a/greeting.txt b/greeting.txt"
@@ -145,7 +146,7 @@ async def test_observers_are_closed_when_the_agent_finishes():
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
-    event_bus.publish(AgentFinishedEvent(AGENT))
+    event_bus.publish(create_event(AgentFinishedEvent, AGENT))
 
     assert spawner.created[0].closed
 
@@ -157,7 +158,7 @@ async def test_a_finished_agent_is_no_longer_observed():
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
-    event_bus.publish(AgentFinishedEvent(AGENT))
+    event_bus.publish(create_event(AgentFinishedEvent, AGENT))
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 

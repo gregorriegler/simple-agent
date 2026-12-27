@@ -23,6 +23,7 @@ from simple_agent.infrastructure.textual.widgets.tool_log import (
     CollapsedToolEntry,
     ToolLog,
 )
+from tests.event_creation import create_event
 from tests.infrastructure.textual.conftest import StubTool
 from tests.infrastructure.textual.test_utils import eventually
 
@@ -55,7 +56,9 @@ async def test_tool_call_loading_indicator_has_border_and_transparent_background
 
     async with app.run_test() as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(ToolCalledEvent(agent_id, call_id, StubTool()))
 
@@ -78,7 +81,9 @@ async def test_tool_call_collapsible_content_starts_at_left_edge(textual_harness
 
     async with app.run_test() as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(ToolCalledEvent(agent_id, call_id, StubTool()))
 
@@ -112,7 +117,9 @@ async def test_tool_call_collapsible_title_takes_full_width_for_word_wrap(
 
     async with app.run_test() as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(ToolCalledEvent(agent_id, call_id, LongTitleTool()))
 
@@ -143,7 +150,9 @@ async def test_session_start_message_is_logged(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(SessionStartedEvent(agent_id, False))
         await pilot.pause()
@@ -159,7 +168,9 @@ async def test_user_prompt_requested_message_is_logged(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(UserPromptRequestedEvent(agent_id))
         await pilot.pause()
@@ -181,7 +192,9 @@ async def test_user_prompted_file_context_is_compacted(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(UserPromptedEvent(agent_id, input_text))
         await pilot.pause()
@@ -199,9 +212,13 @@ async def test_assistant_message_is_logged(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
-        event_bus.publish(AssistantRespondedEvent(agent_id, "Hello", "dummy-model"))
+        event_bus.publish(
+            create_event(AssistantRespondedEvent, agent_id, "Hello", "dummy-model")
+        )
         await pilot.pause()
 
         assert _last_markdown_text(app, agent_id) == "**Agent:** Hello"
@@ -216,7 +233,9 @@ async def test_tool_call_and_result_are_tracked(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(ToolCalledEvent(agent_id, call_id, StubTool()))
 
@@ -274,8 +293,12 @@ async def test_input_typed_in_a_subagent_tab_is_addressed_to_that_subagent(
 
     async with app.run_test() as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(root_id, "Agent", "dummy-model"))
-        event_bus.publish(AgentStartedEvent(sub_id, "Helper", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, root_id, "Agent", "dummy-model")
+        )
+        event_bus.publish(
+            create_event(AgentStartedEvent, sub_id, "Helper", "dummy-model")
+        )
         await pilot.pause()
         from simple_agent.infrastructure.textual.widgets.agent_tabs import AgentTabs
 
@@ -304,7 +327,9 @@ async def test_agent_started_creates_tab_with_model_in_title(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "MyAgent", "test-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "MyAgent", "test-model")
+        )
         await pilot.pause()
 
         assert _title(app, agent_id) == "MyAgent [test-model]"
@@ -318,10 +343,13 @@ async def test_agent_changed_event_updates_tab_title(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
 
-        event_bus.publish(AgentStartedEvent(agent_id, "MyAgent", "test-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "MyAgent", "test-model")
+        )
         await pilot.pause()
         event_bus.publish(
-            AgentChangedEvent(
+            create_event(
+                AgentChangedEvent,
                 agent_id=agent_id,
                 old_name="MyAgent",
                 new_name="Developer",
@@ -341,9 +369,14 @@ async def test_title_follows_model_and_token_usage(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
         for event in [
-            AgentStartedEvent(agent_id, "MyAgent", "claude-sonnet-4-5-20250929"),
-            AssistantRespondedEvent(
-                agent_id, model="claude-sonnet-4-5-20250929", input_tokens=6_000
+            create_event(
+                AgentStartedEvent, agent_id, "MyAgent", "claude-sonnet-4-5-20250929"
+            ),
+            create_event(
+                AssistantRespondedEvent,
+                agent_id,
+                model="claude-sonnet-4-5-20250929",
+                input_tokens=6_000,
             ),
             ModelChangedEvent(agent_id, "claude-sonnet-4-5-20250929", "large"),
             ConversationClearedEvent(agent_id),
@@ -367,7 +400,7 @@ async def test_a_subagent_starts_with_no_tokens_used(textual_harness):
 
     async with app.run_test() as pilot:
         await pilot.pause()
-        event_bus.publish(AgentStartedEvent(sub_id, "Coding", "small"))
+        event_bus.publish(create_event(AgentStartedEvent, sub_id, "Coding", "small"))
         await pilot.pause()
 
         assert _title(app, sub_id) == "Coding [small: 0.0%]"
@@ -386,7 +419,9 @@ async def test_replayed_history_renders_as_cheap_entries(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
         app.begin_replay()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(ToolCalledEvent(agent_id, "call-1", StubTool()))
         event_bus.publish(
@@ -414,8 +449,12 @@ async def test_a_subagent_tab_opened_during_replay_also_replays_cheaply(
     async with app.run_test() as pilot:
         await pilot.pause()
         app.begin_replay()
-        event_bus.publish(AgentStartedEvent(root_id, "Agent", "dummy-model"))
-        event_bus.publish(AgentStartedEvent(sub_id, "Helper", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, root_id, "Agent", "dummy-model")
+        )
+        event_bus.publish(
+            create_event(AgentStartedEvent, sub_id, "Helper", "dummy-model")
+        )
         await pilot.pause()
         event_bus.publish(ToolCalledEvent(sub_id, "call-1", StubTool()))
         event_bus.publish(
@@ -439,7 +478,9 @@ async def test_live_tool_calls_after_replay_build_collapsibles(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
         app.begin_replay()
-        event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
+        event_bus.publish(
+            create_event(AgentStartedEvent, agent_id, "Agent", "dummy-model")
+        )
         await pilot.pause()
         app.end_replay()
 
@@ -463,9 +504,15 @@ async def _root_agent_spawns(pilot, event_bus, app, subagent_name, on_complete):
     from simple_agent.infrastructure.textual.widgets.agent_tabs import AgentTabs
 
     sub_id = ROOT_ID.create_subagent_id(subagent_name, AgentIdSuffixer())
-    event_bus.publish(AgentStartedEvent(ROOT_ID, "Agent", "dummy-model"))
+    event_bus.publish(create_event(AgentStartedEvent, ROOT_ID, "Agent", "dummy-model"))
     event_bus.publish(
-        AgentStartedEvent(sub_id, subagent_name, "dummy-model", on_complete=on_complete)
+        create_event(
+            AgentStartedEvent,
+            sub_id,
+            subagent_name,
+            "dummy-model",
+            on_complete=on_complete,
+        )
     )
     tabs = app.query_one(AgentTabs)
     await eventually(

@@ -18,6 +18,7 @@ from simple_agent.application.llm_stub import create_llm_stub
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.report_to_parent import ReportToParent
 from tests.creation import create_agent_factory
+from tests.event_creation import create_event
 from tests.event_handlers import Call
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.session_test_bed import SessionTestBed
@@ -39,7 +40,7 @@ async def test_background_subagent_finishes_on_complete_task_without_asking_for_
 
     result = await SessionTestBed().with_llm(llm).run()
 
-    result.assert_event_occured(AgentFinishedEvent(subagent_id))
+    result.assert_event_occured(create_event(AgentFinishedEvent, subagent_id))
     asked = [
         e
         for e in result.events.get_all_events()

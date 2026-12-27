@@ -21,6 +21,7 @@ from simple_agent.infrastructure.subscribe_events import PostToApp
 from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 from simple_agent.tools.all_tools import TOOL_DECLARATIONS
+from tests.event_creation import create_event
 from tests.infrastructure.textual.test_utils import (
     dump_ascii_screen,
     dump_ui_state,
@@ -46,14 +47,16 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
     # Persist events to the event store (simulating a previous session)
     events = [
         SessionStartedEvent(agent_id=agent_id, is_continuation=False),
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=agent_id,
             agent_name="Agent",
             model="stub-model",
             agent_type=AgentType("agent"),
         ),
         UserPromptedEvent(agent_id=agent_id, input_text="Start the process"),
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="Thinking...",
             model="stub-model",
@@ -70,19 +73,22 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
                 "Content of test.txt", display_title="Reading test.txt"
             ),
         ),
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="Starting subagent",
             model="stub-model",
         ),
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=subagent_id,
             agent_name="Coding",
             model="stub-model",
             agent_type=AgentType("coding"),
         ),
         UserPromptedEvent(agent_id=subagent_id, input_text="Say hello"),
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=subagent_id,
             response="Hello from subagent!",
             model="stub-model",
@@ -144,14 +150,16 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
     # This matches the real event sequence from a session where a tool
     # was called and completed before the session was closed.
     events = [
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=agent_id,
             agent_name="Agent",
             model="claude-sonnet-4-5-20250929",
             agent_type=AgentType("agent"),
         ),
         UserPromptedEvent(agent_id=agent_id, input_text="run bash sleep 5"),
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="",
             model="claude-sonnet-4-5-20250929",
@@ -167,13 +175,14 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
             call_id="Agent::tool_call::1",
             result=SingleToolResult("Exit code 0 (5.017s elapsed)"),
         ),
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="Done.",
             model="claude-sonnet-4-5-20250929",
             input_tokens=800,
         ),
-        AgentFinishedEvent(agent_id=agent_id),
+        create_event(AgentFinishedEvent, agent_id=agent_id),
     ]
 
     for event in events:
@@ -225,21 +234,23 @@ async def test_continuation_does_not_restore_a_tab_for_a_finished_subagent(tmp_p
     subagent_id = AgentId("Agent/Naming").with_root(tmp_path)
 
     for event in [
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=agent_id,
             agent_name="Agent",
             model="claude-sonnet-4-5-20250929",
             agent_type=AgentType("agent"),
         ),
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=subagent_id,
             agent_name="Naming",
             model="claude-sonnet-4-5-20250929",
             agent_type=AgentType("naming"),
         ),
         UserPromptedEvent(agent_id=subagent_id, input_text="Observe this"),
-        AgentFinishedEvent(agent_id=subagent_id),
-        AgentFinishedEvent(agent_id=agent_id),
+        create_event(AgentFinishedEvent, agent_id=subagent_id),
+        create_event(AgentFinishedEvent, agent_id=agent_id),
     ]:
         event_store.persist(event)
 

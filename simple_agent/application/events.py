@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, fields
 from types import NoneType
 from typing import ClassVar, get_args
 
@@ -24,7 +24,7 @@ class AgentEvent:
 @dataclass
 class AssistantThoughtEvent(AgentEvent):
     event_name: ClassVar[str] = "assistant_thought"
-    thought: str = ""
+    thought: str
 
 
 @dataclass
@@ -55,7 +55,7 @@ class ToolCancelledEvent(AgentEvent):
 @dataclass
 class SessionStartedEvent(AgentEvent):
     event_name: ClassVar[str] = "session_started"
-    is_continuation: bool = False
+    is_continuation: bool
 
 
 @dataclass
@@ -81,49 +81,49 @@ class UserPromptRequestedEvent(AgentEvent):
 @dataclass
 class UserPromptedEvent(AgentEvent):
     event_name: ClassVar[str] = "user_prompted"
-    input_text: str = ""
+    input_text: str
 
 
 @dataclass
 class AssistantRespondedEvent(AgentEvent):
     event_name: ClassVar[str] = "assistant_responded"
-    response: str = ""
-    model: str = ""
-    input_tokens: int = 0
-    tool_calls: dict[str, ToolCall] = field(default_factory=dict)
+    response: str
+    model: str
+    input_tokens: int
+    tool_calls: dict[str, ToolCall]
 
 
 @dataclass
 class AgentFinishedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_finished"
-    result: ToolResult | None = None
+    result: ToolResult | None
 
 
 @dataclass
 class AgentStartedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_started"
-    agent_name: str = ""
-    model: str = ""
-    agent_type: AgentType | None = None
-    on_complete: OnComplete = OnComplete.HUMAN_REVIEW
+    agent_name: str
+    model: str
+    agent_type: AgentType
+    on_complete: OnComplete
 
 
 @dataclass
 class ErrorEvent(AgentEvent):
     event_name: ClassVar[str] = "error"
-    message: str = ""
+    message: str
 
 
 @dataclass
 class ModelChangedEvent(AgentEvent):
     event_name: ClassVar[str] = "model_changed"
-    old_model: str = ""
-    new_model: str = ""
+    old_model: str
+    new_model: str
 
 
 @dataclass
 class AgentChangedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_changed"
-    old_name: str = ""
-    new_name: str = ""
-    new_type: AgentType | None = None
+    old_name: str
+    new_name: str
+    new_type: AgentType

@@ -9,6 +9,7 @@ from simple_agent.application.events import (
     UserPromptedEvent,
 )
 from simple_agent.infrastructure.file_event_store import FileEventStore
+from tests.event_creation import create_event
 from tests.session_test_bed import SessionTestBed
 
 
@@ -24,7 +25,8 @@ async def test_continuing_session_replays_finished_subagent_start_event(tmp_path
     event_store = FileEventStore(tmp_path)
     # Root agent
     event_store.persist(
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=parent_id,
             agent_name="Agent",
             model="test-model",
@@ -33,12 +35,15 @@ async def test_continuing_session_replays_finished_subagent_start_event(tmp_path
     )
     event_store.persist(UserPromptedEvent(agent_id=parent_id, input_text="Start sub"))
     event_store.persist(
-        AssistantRespondedEvent(agent_id=parent_id, response="Starting subagent")
+        create_event(
+            AssistantRespondedEvent, agent_id=parent_id, response="Starting subagent"
+        )
     )
 
     # Subagent
     event_store.persist(
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=subagent_id,
             agent_name="Sub",
             model="test-model",
@@ -46,9 +51,11 @@ async def test_continuing_session_replays_finished_subagent_start_event(tmp_path
         )
     )
     event_store.persist(
-        AssistantRespondedEvent(agent_id=subagent_id, response="I am done")
+        create_event(
+            AssistantRespondedEvent, agent_id=subagent_id, response="I am done"
+        )
     )
-    event_store.persist(AgentFinishedEvent(agent_id=subagent_id))
+    event_store.persist(create_event(AgentFinishedEvent, agent_id=subagent_id))
 
     result = await (
         SessionTestBed()

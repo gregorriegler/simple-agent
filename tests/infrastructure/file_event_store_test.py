@@ -12,6 +12,7 @@ from simple_agent.application.events import (
 from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from simple_agent.infrastructure.file_session_storage import FileSessionStorage
+from tests.event_creation import create_event
 
 
 class TestFileEventStore:
@@ -68,7 +69,8 @@ class TestFileEventStore:
 
         store.persist(UserPromptedEvent(agent_id=agent_id, input_text="Hello"))
         store.persist(
-            AssistantRespondedEvent(
+            create_event(
+                AssistantRespondedEvent,
                 agent_id=agent_id,
                 response="Hi!",
                 model="test-model",
@@ -76,11 +78,14 @@ class TestFileEventStore:
             )
         )
         store.persist(
-            AgentStartedEvent(
-                agent_id=AgentId("Agent/Sub"), agent_name="Sub", model="m"
+            create_event(
+                AgentStartedEvent,
+                agent_id=AgentId("Agent/Sub"),
+                agent_name="Sub",
+                model="m",
             )
         )
-        store.persist(AgentFinishedEvent(agent_id=AgentId("Agent/Sub")))
+        store.persist(create_event(AgentFinishedEvent, agent_id=AgentId("Agent/Sub")))
         store.persist(
             ToolResultEvent(
                 agent_id=agent_id,

@@ -7,14 +7,9 @@ from simple_agent.application.events import (
     CheckpointReachedEvent,
     SessionEndedEvent,
     SessionStartedEvent,
-    ToolCalledEvent,
-    ToolCancelledEvent,
-    ToolResultEvent,
     UserPromptRequestedEvent,
 )
 from simple_agent.application.session_storage import FixedSessionStorage
-from simple_agent.application.tool_library import ToolCall
-from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.event_logger import EventLogger
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from simple_agent.infrastructure.file_system_agent_state_cleanup import (
@@ -24,6 +19,7 @@ from simple_agent.infrastructure.subscribe_events import (
     subscribe_events,
     subscribe_persistence,
 )
+from tests.event_creation import create_event
 
 ALL_EVENTS = AgentEvent.__subclasses__()
 NOT_PERSISTED = {
@@ -32,15 +28,6 @@ NOT_PERSISTED = {
     SessionStartedEvent,
     UserPromptRequestedEvent,
 }
-REQUIRED_FIELDS = {
-    ToolCalledEvent: {"call_id": "call-1", "call": ToolCall("ls")},
-    ToolResultEvent: {"call_id": "call-1", "result": SingleToolResult("done")},
-    ToolCancelledEvent: {"call_id": "call-1"},
-}
-
-
-def create_event(event_type, agent_id) -> AgentEvent:
-    return event_type(agent_id, **REQUIRED_FIELDS.get(event_type, {}))
 
 
 @pytest.fixture

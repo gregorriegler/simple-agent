@@ -19,6 +19,7 @@ from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree
 from simple_agent.infrastructure.textual.widgets.agent_workspace import AgentWorkspace
 from simple_agent.infrastructure.textual.widgets.tool_log import ToolLog
 from simple_agent.tools.all_tools import TOOL_DECLARATIONS
+from tests.event_creation import create_event
 
 ROOT = "Agent"
 
@@ -42,12 +43,16 @@ class AgentTabsUi:
     async def _start(self, agent: str, on_complete: OnComplete) -> None:
         name = agent.rsplit("/", 1)[-1]
         self._tabs.handle_event(
-            AgentStartedEvent(AgentId(agent), name, on_complete=on_complete)
+            create_event(
+                AgentStartedEvent, AgentId(agent), name, on_complete=on_complete
+            )
         )
         await self._pilot.pause()
 
     async def rename(self, agent: str, name: str) -> None:
-        self._tabs.handle_event(AgentChangedEvent(AgentId(agent), new_name=name))
+        self._tabs.handle_event(
+            create_event(AgentChangedEvent, AgentId(agent), new_name=name)
+        )
         await self._pilot.pause()
 
     async def focus(self, agent: str) -> None:
@@ -61,7 +66,7 @@ class AgentTabsUi:
         await self._pilot.pause()
 
     async def finish(self, agent: str) -> None:
-        self._tabs.handle_event(AgentFinishedEvent(AgentId(agent)))
+        self._tabs.handle_event(create_event(AgentFinishedEvent, AgentId(agent)))
         await self._pilot.pause()
         async with asyncio.timeout(5):
             while self._is_closing_a_tab():
@@ -74,7 +79,9 @@ class AgentTabsUi:
         )
 
     async def say(self, agent: str, message: str) -> None:
-        self._tabs.handle_event(AssistantRespondedEvent(AgentId(agent), message))
+        self._tabs.handle_event(
+            create_event(AssistantRespondedEvent, AgentId(agent), message)
+        )
         await self._pilot.pause()
 
     async def request_input(self, agent: str) -> None:

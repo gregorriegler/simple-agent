@@ -14,6 +14,7 @@ from simple_agent.application.events import (
 from simple_agent.application.tool_library import ToolCall
 from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.file_event_store import FileEventStore
+from tests.event_creation import create_event
 from tests.session_test_bed import SessionTestBed
 
 
@@ -26,7 +27,7 @@ async def test_continuing_session_replays_user_messages_as_events(tmp_path):
         UserPromptedEvent(agent_id=agent_id, input_text="Hello from the past")
     )
     event_store.persist(
-        AssistantRespondedEvent(agent_id=agent_id, response="Hi there!")
+        create_event(AssistantRespondedEvent, agent_id=agent_id, response="Hi there!")
     )
 
     result = await (
@@ -50,8 +51,10 @@ async def test_continuing_session_replays_assistant_messages_as_events(tmp_path)
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=agent_id, input_text="Hello"))
     event_store.persist(
-        AssistantRespondedEvent(
-            agent_id=agent_id, response="Previous response from assistant"
+        create_event(
+            AssistantRespondedEvent,
+            agent_id=agent_id,
+            response="Previous response from assistant",
         )
     )
 
@@ -65,8 +68,10 @@ async def test_continuing_session_replays_assistant_messages_as_events(tmp_path)
     )
 
     result.assert_event_occured(
-        AssistantRespondedEvent(
-            agent_id=agent_id, response="Previous response from assistant"
+        create_event(
+            AssistantRespondedEvent,
+            agent_id=agent_id,
+            response="Previous response from assistant",
         )
     )
 
@@ -80,13 +85,15 @@ async def test_continuing_session_replays_subagent_history(tmp_path):
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=parent_id, input_text="Parent task"))
     event_store.persist(
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=parent_id,
             response="Starting subagent",
         )
     )
     event_store.persist(
-        AgentStartedEvent(
+        create_event(
+            AgentStartedEvent,
             agent_id=subagent_id,
             agent_name="Coding",
             model="test-model",
@@ -97,7 +104,9 @@ async def test_continuing_session_replays_subagent_history(tmp_path):
         UserPromptedEvent(agent_id=subagent_id, input_text="Subagent task")
     )
     event_store.persist(
-        AssistantRespondedEvent(agent_id=subagent_id, response="Subagent response")
+        create_event(
+            AssistantRespondedEvent, agent_id=subagent_id, response="Subagent response"
+        )
     )
 
     result = await (
@@ -110,13 +119,21 @@ async def test_continuing_session_replays_subagent_history(tmp_path):
     )
 
     result.assert_event_occured(
-        AgentStartedEvent(agent_id=subagent_id, agent_name="Coding", model="test-model")
+        create_event(
+            AgentStartedEvent,
+            agent_id=subagent_id,
+            agent_name="Coding",
+            model="test-model",
+            agent_type=AgentType("coding"),
+        )
     )
     result.assert_event_occured(
         UserPromptedEvent(agent_id=subagent_id, input_text="Subagent task")
     )
     result.assert_event_occured(
-        AssistantRespondedEvent(agent_id=subagent_id, response="Subagent response")
+        create_event(
+            AssistantRespondedEvent, agent_id=subagent_id, response="Subagent response"
+        )
     )
 
 
@@ -127,7 +144,8 @@ async def test_continuing_session_restores_token_metadata(tmp_path):
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=agent_id, input_text="Hello"))
     event_store.persist(
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="Hi there!",
             model="claude-3-sonnet",
@@ -145,7 +163,8 @@ async def test_continuing_session_restores_token_metadata(tmp_path):
     )
 
     result.assert_event_occured(
-        AssistantRespondedEvent(
+        create_event(
+            AssistantRespondedEvent,
             agent_id=agent_id,
             response="Hi there!",
             model="claude-3-sonnet",
@@ -160,13 +179,15 @@ async def test_continuing_session_replays_agent_started_event_for_root_agent(tmp
     agent_id = AgentId("Agent")
     event_store = FileEventStore(tmp_path)
     event_store.persist(
-        AgentStartedEvent(agent_id=agent_id, agent_name="Agent", model="test-model")
+        create_event(
+            AgentStartedEvent, agent_id=agent_id, agent_name="Agent", model="test-model"
+        )
     )
     event_store.persist(
         UserPromptedEvent(agent_id=agent_id, input_text="Hello from the past")
     )
     event_store.persist(
-        AssistantRespondedEvent(agent_id=agent_id, response="Hi there!")
+        create_event(AssistantRespondedEvent, agent_id=agent_id, response="Hi there!")
     )
 
     result = await (
@@ -179,7 +200,9 @@ async def test_continuing_session_replays_agent_started_event_for_root_agent(tmp
     )
 
     result.assert_event_occured(
-        AgentStartedEvent(agent_id=agent_id, agent_name="Agent", model="test-model")
+        create_event(
+            AgentStartedEvent, agent_id=agent_id, agent_name="Agent", model="test-model"
+        )
     )
 
 
@@ -195,13 +218,17 @@ async def test_continuing_finished_session_replays_agent_started_before_messages
     agent_id = AgentId("Agent")
     event_store = FileEventStore(tmp_path)
     event_store.persist(
-        AgentStartedEvent(agent_id=agent_id, agent_name="Agent", model="test-model")
+        create_event(
+            AgentStartedEvent, agent_id=agent_id, agent_name="Agent", model="test-model"
+        )
     )
     event_store.persist(UserPromptedEvent(agent_id=agent_id, input_text="hi"))
     event_store.persist(
-        AssistantRespondedEvent(agent_id=agent_id, response="Hello there!")
+        create_event(
+            AssistantRespondedEvent, agent_id=agent_id, response="Hello there!"
+        )
     )
-    event_store.persist(AgentFinishedEvent(agent_id=agent_id))
+    event_store.persist(create_event(AgentFinishedEvent, agent_id=agent_id))
 
     result = await (
         SessionTestBed()
