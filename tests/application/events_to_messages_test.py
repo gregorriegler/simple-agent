@@ -140,16 +140,6 @@ class TestEventsToMessages:
 
         assert len(messages.to_list()) == 0
 
-    def test_tool_result_with_none_result_is_skipped(self):
-        agent_id = AgentId("Agent")
-        events = [
-            ToolResultEvent(agent_id=agent_id, call_id="call-1", result=None),
-        ]
-
-        messages = events_to_messages(events, agent_id)
-
-        assert len(messages.to_list()) == 0
-
     def test_rebuilds_a_tool_turn_from_called_and_result_events(self):
         agent_id = AgentId("Agent")
         call = ToolCall(

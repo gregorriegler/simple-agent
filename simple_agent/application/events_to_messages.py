@@ -30,7 +30,7 @@ def events_to_messages(events: Sequence[AgentEvent], agent_id: AgentId) -> Messa
             unanswered = dict(event.tool_calls)
         elif isinstance(event, ToolResultEvent):
             call = unanswered.pop(event.call_id, None)
-            if call is not None and event.result is not None:
+            if call is not None:
                 messages.tool_result(call, event.result.message)
         elif isinstance(event, ConversationClearedEvent):
             unanswered.clear()

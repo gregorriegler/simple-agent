@@ -203,8 +203,7 @@ class AgentTabs(ContentSwitcher):
                 event.call_id, f"🛠️ {call_header(event.call, self._declarations)}"
             )
         elif isinstance(event, ToolResultEvent):
-            if event.result:
-                workspace.on_tool_result(event.call_id, event.result)
+            workspace.on_tool_result(event.call_id, event.result)
         elif isinstance(event, ToolCancelledEvent):
             workspace.on_tool_cancelled(event.call_id)
         elif isinstance(event, SessionInterruptedEvent):

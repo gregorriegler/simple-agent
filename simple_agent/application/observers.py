@@ -82,7 +82,7 @@ class Observers:
             self._observer(name).observe(packet)
 
     def _deliver(self, event: ToolCalledEvent) -> None:
-        if not event.call or event.call.name != SUGGEST_TOOL:
+        if event.call.name != SUGGEST_TOOL:
             return
         for name, observer in self._observers.items():
             if observer.agent_id == event.agent_id:

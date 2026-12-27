@@ -51,8 +51,7 @@ def _event_class(name: str | None) -> type[AgentEvent]:
     raise ValueError(f"Unknown event type: {name}")
 
 
-def _call_to_dict(call: ToolCall | None) -> dict:
-    call = call or ToolCall("")
+def _call_to_dict(call: ToolCall) -> dict:
     return {
         "tool_name": call.name,
         "named_arguments": call.named_arguments,
@@ -78,9 +77,7 @@ def _calls_from_list(calls: list[dict]) -> dict[str, ToolCall]:
     return {call["call_id"]: _call_from_dict(call) for call in calls}
 
 
-def _result_to_dict(result: ToolResult | None) -> dict:
-    if result is None:
-        return {}
+def _result_to_dict(result: ToolResult) -> dict:
     return {
         "result_message": result.message,
         "display_title": result.display_title,
@@ -96,9 +93,9 @@ def _status_of(result: ToolResult) -> ToolResultStatus:
     return ToolResultStatus.SUCCESS if result.success else ToolResultStatus.FAILURE
 
 
-def _result_from_dict(data: dict) -> ToolResult | None:
+def _result_from_dict(data: dict) -> ToolResult:
     if "status" not in data:
-        return None
+        raise ValueError("A tool result needs a status")
     return SingleToolResult(
         message=data.get("result_message", ""),
         display_title=data.get("display_title", ""),
@@ -106,6 +103,14 @@ def _result_from_dict(data: dict) -> ToolResult | None:
         display_language=data.get("display_language", ""),
         status=_status_from(data["status"]),
     )
+
+
+def _optional_result_to_dict(result: ToolResult | None) -> dict:
+    return _result_to_dict(result) if result is not None else {}
+
+
+def _optional_result_from_dict(data: dict) -> ToolResult | None:
+    return _result_from_dict(data) if "status" in data else None
 
 
 def _status_from(raw: str) -> ToolResultStatus:
@@ -132,6 +137,7 @@ CONVERTED: dict[Any, Conversion] = {
 
 # These fields are spread into the event's own record instead of nested in it.
 INLINED: dict[Any, Conversion] = {
-    ToolCall | None: Conversion(_call_to_dict, _call_from_dict),
-    ToolResult | None: Conversion(_result_to_dict, _result_from_dict),
+    ToolCall: Conversion(_call_to_dict, _call_from_dict),
+    ToolResult: Conversion(_result_to_dict, _result_from_dict),
+    ToolResult | None: Conversion(_optional_result_to_dict, _optional_result_from_dict),
 }

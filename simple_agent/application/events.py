@@ -1,5 +1,6 @@
-from dataclasses import dataclass, field
-from typing import ClassVar
+from dataclasses import dataclass, field, fields
+from types import NoneType
+from typing import ClassVar, get_args
 
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_type import AgentType
@@ -13,6 +14,12 @@ class AgentEvent:
     agent_id: AgentId
     event_name: ClassVar[str] = "agent_event"
 
+    def __post_init__(self) -> None:
+        for each in fields(self):
+            may_be_none = NoneType in get_args(each.type)
+            if getattr(self, each.name) is None and not may_be_none:
+                raise ValueError(f"{type(self).__name__} needs a {each.name}")
+
 
 @dataclass
 class AssistantThoughtEvent(AgentEvent):
@@ -23,15 +30,15 @@ class AssistantThoughtEvent(AgentEvent):
 @dataclass
 class ToolCalledEvent(AgentEvent):
     event_name: ClassVar[str] = "tool_called"
-    call_id: str = ""
-    call: ToolCall | None = None
+    call_id: str
+    call: ToolCall
 
 
 @dataclass
 class ToolResultEvent(AgentEvent):
     event_name: ClassVar[str] = "tool_result"
-    call_id: str = ""
-    result: ToolResult | None = None
+    call_id: str
+    result: ToolResult
 
 
 @dataclass
@@ -42,7 +49,7 @@ class CheckpointReachedEvent(AgentEvent):
 @dataclass
 class ToolCancelledEvent(AgentEvent):
     event_name: ClassVar[str] = "tool_cancelled"
-    call_id: str = ""
+    call_id: str
 
 
 @dataclass

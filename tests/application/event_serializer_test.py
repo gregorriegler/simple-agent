@@ -335,6 +335,12 @@ class TestEventSerializer:
         with pytest.raises(ValueError, match="Agent ID cannot be empty"):
             EventSerializer.from_dict(data)
 
+    def test_a_tool_result_without_a_result_cannot_be_read(self):
+        data = {"type": "ToolResultEvent", "agent_id": "Agent", "call_id": "call-1"}
+
+        with pytest.raises(ValueError, match="A tool result needs a status"):
+            EventSerializer.from_dict(data)
+
     def test_deserialize_unknown_event_type_raises(self):
         data = {
             "type": "UnknownEvent",
