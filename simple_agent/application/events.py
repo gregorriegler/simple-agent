@@ -9,7 +9,7 @@ from simple_agent.application.tool_library import ToolCall
 from simple_agent.application.tool_results import ToolResult
 
 
-@dataclass
+@dataclass(frozen=True)
 class AgentEvent:
     agent_id: AgentId
     event_name: ClassVar[str] = "agent_event"
@@ -21,70 +21,70 @@ class AgentEvent:
                 raise ValueError(f"{type(self).__name__} needs a {each.name}")
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssistantThoughtEvent(AgentEvent):
     event_name: ClassVar[str] = "assistant_thought"
     thought: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class ToolCalledEvent(AgentEvent):
     event_name: ClassVar[str] = "tool_called"
     call_id: str
     call: ToolCall
 
 
-@dataclass
+@dataclass(frozen=True)
 class ToolResultEvent(AgentEvent):
     event_name: ClassVar[str] = "tool_result"
     call_id: str
     result: ToolResult
 
 
-@dataclass
+@dataclass(frozen=True)
 class CheckpointReachedEvent(AgentEvent):
     event_name: ClassVar[str] = "checkpoint_reached"
 
 
-@dataclass
+@dataclass(frozen=True)
 class ToolCancelledEvent(AgentEvent):
     event_name: ClassVar[str] = "tool_cancelled"
     call_id: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class SessionStartedEvent(AgentEvent):
     event_name: ClassVar[str] = "session_started"
     is_continuation: bool
 
 
-@dataclass
+@dataclass(frozen=True)
 class SessionInterruptedEvent(AgentEvent):
     event_name: ClassVar[str] = "session_interrupted"
 
 
-@dataclass
+@dataclass(frozen=True)
 class ConversationClearedEvent(AgentEvent):
     event_name: ClassVar[str] = "conversation_cleared"
 
 
-@dataclass
+@dataclass(frozen=True)
 class SessionEndedEvent(AgentEvent):
     event_name: ClassVar[str] = "session_ended"
 
 
-@dataclass
+@dataclass(frozen=True)
 class UserPromptRequestedEvent(AgentEvent):
     event_name: ClassVar[str] = "user_prompt_requested"
 
 
-@dataclass
+@dataclass(frozen=True)
 class UserPromptedEvent(AgentEvent):
     event_name: ClassVar[str] = "user_prompted"
     input_text: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssistantRespondedEvent(AgentEvent):
     event_name: ClassVar[str] = "assistant_responded"
     response: str
@@ -93,13 +93,13 @@ class AssistantRespondedEvent(AgentEvent):
     tool_calls: dict[str, ToolCall]
 
 
-@dataclass
+@dataclass(frozen=True)
 class AgentFinishedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_finished"
     result: ToolResult | None
 
 
-@dataclass
+@dataclass(frozen=True)
 class AgentStartedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_started"
     agent_name: str
@@ -108,20 +108,20 @@ class AgentStartedEvent(AgentEvent):
     on_complete: OnComplete
 
 
-@dataclass
+@dataclass(frozen=True)
 class ErrorEvent(AgentEvent):
     event_name: ClassVar[str] = "error"
     message: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class ModelChangedEvent(AgentEvent):
     event_name: ClassVar[str] = "model_changed"
     old_model: str
     new_model: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class AgentChangedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_changed"
     old_name: str
