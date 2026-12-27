@@ -4,55 +4,12 @@ from contextlib import contextmanager
 from approvaltests import Options, verify
 from approvaltests.scrubbers.scrubbers import combine_scrubbers, create_regex_scrubber
 
-from simple_agent.application.agent_factory import AgentFactory
-from simple_agent.application.agent_id import AgentId
-from simple_agent.application.agent_task_manager import AgentTaskManager
-from simple_agent.application.agent_types import AgentTypes
 from simple_agent.application.embedded_content import EmbeddedContent
-from simple_agent.application.event_bus import SimpleEventBus
-from simple_agent.application.event_store import NoOpEventStore
-from simple_agent.application.inboxes import AgentInboxes
-from simple_agent.application.llm_stub import StubLLMProvider
 from simple_agent.application.project_tree import ProjectTree
 from simple_agent.application.session import SessionArgs
 from simple_agent.application.system_prompt import AgentPrompt
 from simple_agent.application.tool_library import ToolCall
-from simple_agent.application.tool_library_factory import ToolContext
-from simple_agent.infrastructure.agent_library import BuiltinAgentLibrary
-from simple_agent.infrastructure.file_intents import FileIntents
-from simple_agent.infrastructure.file_todos import FileTodos
-from simple_agent.tools.all_tools import AllTools, AllToolsFactory
 from tests.transcript import describe_call
-
-
-def create_all_tools_for_test(tool_keys: list[str] | None = None):
-    event_bus = SimpleEventBus()
-    tool_library_factory = AllToolsFactory(FileIntents(), FileTodos())
-    agent_library = BuiltinAgentLibrary()
-    agent_factory = AgentFactory(
-        event_bus=event_bus,
-        tool_library_factory=tool_library_factory,
-        agent_library=agent_library,
-        inboxes=AgentInboxes(),
-        llm_provider=StubLLMProvider.dummy(),
-        project_tree=DummyProjectTree(),
-        event_store=NoOpEventStore(),
-        agent_task_manager=AgentTaskManager(),
-        observation=None,
-    )
-
-    agent_id = AgentId("Agent")
-    tool_context = ToolContext(tool_keys or [], agent_id)
-
-    spawner = agent_factory.create_spawner(agent_id)
-
-    return AllTools(
-        tool_context=tool_context,
-        spawner=spawner,
-        agent_types=AgentTypes(agent_library.list_agent_types()),
-        intents=FileIntents(),
-        todos=FileTodos(),
-    )
 
 
 def create_temp_file(tmp_path, filename, contents):

@@ -1,7 +1,6 @@
 import asyncio
 from collections.abc import Sequence
 
-from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
@@ -30,12 +29,12 @@ from simple_agent.application.llm import ChatMessages, LLMResponse
 from simple_agent.application.llm_stub import StubLLM, StubResponse, create_llm_stub
 from simple_agent.application.observation import Observation
 from simple_agent.application.observer_definition import ObserverDefinition
-from simple_agent.application.session import Session
 from simple_agent.application.session_storage import SessionStorage
 from simple_agent.infrastructure.claude.claude_client import ClaudeClientError
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from simple_agent.infrastructure.file_intents import FileIntents
 from simple_agent.infrastructure.subscribe_events import subscribe_persistence
+from tests.creation import create_session
 from tests.event_handlers import Call
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
@@ -43,7 +42,6 @@ from tests.in_memory_event_store import InMemoryEventStore
 from tests.inboxes_stub import ScriptedInboxes
 from tests.system_prompt_generator_test import GroundRulesStub
 from tests.test_helpers import (
-    DummyProjectTree,
     EmbeddedContentStub,
     create_session_args,
 )
@@ -298,13 +296,6 @@ name: Orchestrator
 ---""",
         )
 
-        tool_library_factory = ToolLibraryFactoryStub(
-            self._llm,
-            interrupts=[self._ctrl_c_hits],
-            event_bus=event_bus,
-            agent_library=agent_library,
-        )
-
         root_agent_id = AgentId("Agent")
         agent_task_manager = AgentTaskManager()
         event_store = self._event_store or NoOpEventStore()
@@ -316,27 +307,17 @@ name: Orchestrator
             FileIntents(),
             inboxes,
         )
-        agent_factory = AgentFactory(
-            event_bus,
-            tool_library_factory,
-            agent_library,
-            inboxes,
-            self._llm_provider or LLMProviderStub(self._llm, self._observer_llm),
-            DummyProjectTree(),
-            event_store=event_store,
-            agent_task_manager=agent_task_manager,
-            observation=observation,
-        )
-        session = Session(
-            root_agent_id,
-            AgentType("agent"),
+        session = create_session(
             event_bus=event_bus,
-            agent_factory=agent_factory,
+            tool_library_factory=ToolLibraryFactoryStub(interrupts=[self._ctrl_c_hits]),
+            agent_library=agent_library,
             inboxes=inboxes,
+            llm_provider=self._llm_provider
+            or LLMProviderStub(self._llm, self._observer_llm),
             event_store=event_store,
-            history_display=event_spy,
             agent_task_manager=agent_task_manager,
             observation=observation,
+            history_display=event_spy,
         )
 
         if self._cancel_on is not None:

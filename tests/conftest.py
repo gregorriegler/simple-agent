@@ -11,8 +11,8 @@ try:
 except ImportError:
     ReportWithWinMerge = None
 
+from . import creation
 from .approve_sh_reporter import ApproveShReporter
-from .test_helpers import create_all_tools_for_test
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -46,7 +46,7 @@ def configure_approvals():
 @pytest.fixture(scope="session")
 def tool_library():
     """Session-scoped fixture for tool library to avoid repeated initialization."""
-    return create_all_tools_for_test()
+    return creation.create_all_tools_for_test()
 
 
 @pytest.fixture
@@ -55,3 +55,23 @@ def agent_task_manager():
     from simple_agent.application.agent_task_manager import AgentTaskManager
 
     return AgentTaskManager()
+
+
+@pytest.fixture
+def create_brain():
+    return creation.create_brain
+
+
+@pytest.fixture
+def create_agent():
+    return creation.create_agent
+
+
+@pytest.fixture
+def create_agent_factory():
+    return creation.create_agent_factory
+
+
+@pytest.fixture
+def create_session():
+    return creation.create_session

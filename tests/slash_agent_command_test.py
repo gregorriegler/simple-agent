@@ -1,31 +1,20 @@
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import Mock
 
 import pytest
 
-from simple_agent.application.agent import Agent
-from simple_agent.application.agent_factory import AgentFactory
-from simple_agent.application.agent_id import AgentId
-from simple_agent.application.agent_task_manager import AgentTaskManager
-from simple_agent.application.agent_type import AgentType
-from simple_agent.application.brain import Brain
 from simple_agent.application.event_bus import SimpleEventBus
-from simple_agent.application.event_store import NoOpEventStore
 from simple_agent.application.events import AssistantRespondedEvent
-from simple_agent.application.inbox import Inbox
-from simple_agent.application.llm import Messages
-from simple_agent.application.session import Session
 from simple_agent.application.slash_command_registry import (
     CommandParseError,
     SlashCommandRegistry,
 )
 from simple_agent.application.slash_commands import AgentCommand
-from simple_agent.application.tool_results import SingleToolResult
 from tests.application.model_switching_test import MockLLMProvider
+from tests.creation import EmptyToolLibrary
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.inboxes_stub import ScriptedInboxes
-from tests.test_helpers import DummyProjectTree, create_session_args
-from tests.test_tool_library import ToolLibraryFactoryStub
+from tests.test_helpers import create_session_args
 
 pytestmark = pytest.mark.asyncio
 
@@ -46,35 +35,16 @@ async def test_slash_agent_command_rejects_unknown_agent_name():
         registry.parse("/agent unknown")
 
 
-async def test_agent_command_switches_to_requested_agent_brain():
+async def test_agent_command_switches_to_requested_agent_brain(
+    create_agent, create_brain
+):
     llm_provider = MockLLMProvider()
-    initial_tools = Mock()
-    initial_tools.execute_tool_call = AsyncMock(return_value=SingleToolResult())
-    switched_tools = Mock()
-    switched_tools.execute_tool_call = AsyncMock(return_value=SingleToolResult())
+    switched_tools = EmptyToolLibrary()
     brain_factory = Mock()
-    next_brain = Brain(
-        name="Developer",
-        system_prompt="New prompt",
-        llm=llm_provider.get("new-model"),
-        tools=switched_tools,
+    brain_factory.build_brain.return_value = create_brain(
+        llm=llm_provider.get("new-model"), tools=switched_tools, name="Developer"
     )
-    brain_factory.build_brain.return_value = next_brain
-
-    agent = Agent(
-        agent_id=AgentId("Agent"),
-        brain=Brain(
-            name="Agent",
-            system_prompt="",
-            llm=llm_provider.get("default-model"),
-            tools=initial_tools,
-        ),
-        llm_provider=llm_provider,
-        inbox=Inbox(),
-        event_bus=SimpleEventBus(),
-        context=Messages(),
-        brain_factory=brain_factory,
-    )
+    agent = create_agent(llm_provider=llm_provider, brain_factory=brain_factory)
 
     await agent.visit_agent_command(AgentCommand("developer"))
 
@@ -83,7 +53,7 @@ async def test_agent_command_switches_to_requested_agent_brain():
     assert agent.brain.tools is switched_tools
 
 
-async def test_agent_command_switches_model_for_follow_up_prompt():
+async def test_agent_command_switches_model_for_follow_up_prompt(create_session):
     event_bus = SimpleEventBus()
     event_spy = EventSpy()
     event_bus.subscribe(AssistantRespondedEvent, event_spy)
@@ -101,34 +71,11 @@ model: new-model
 ---""",
     )
 
-    event_store = NoOpEventStore()
-    agent_task_manager = AgentTaskManager()
-    agent_factory = AgentFactory(
-        event_bus,
-        ToolLibraryFactoryStub(
-            llm_provider.get("default-model"),
-            interrupts=[],
-            event_bus=event_bus,
-            agent_library=agent_library,
-        ),
-        agent_library,
-        inboxes,
-        llm_provider,
-        DummyProjectTree(),
-        event_store=event_store,
-        agent_task_manager=agent_task_manager,
-        observation=None,
-    )
-    session = Session(
-        AgentId("Agent"),
-        AgentType("agent"),
+    session = create_session(
         event_bus=event_bus,
-        agent_factory=agent_factory,
+        agent_library=agent_library,
         inboxes=inboxes,
-        event_store=event_store,
-        history_display=EventSpy(),
-        agent_task_manager=agent_task_manager,
-        observation=None,
+        llm_provider=llm_provider,
     )
 
     await session.run_async(create_session_args(False, start_message="Start"))

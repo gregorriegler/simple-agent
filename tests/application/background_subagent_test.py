@@ -4,10 +4,8 @@ import pytest
 
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
-from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.event_bus import SimpleEventBus
-from simple_agent.application.event_store import NoOpEventStore
 from simple_agent.application.events import (
     AgentFinishedEvent,
     ToolResultEvent,
@@ -17,13 +15,10 @@ from simple_agent.application.events import (
 from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.llm_stub import create_llm_stub
 from simple_agent.application.report_to_parent import ReportToParent
-from simple_agent.infrastructure.file_intents import FileIntents
-from simple_agent.infrastructure.file_todos import FileTodos
-from simple_agent.tools.all_tools import AllToolsFactory
+from tests.creation import create_agent_factory
 from tests.event_handlers import Call
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.session_test_bed import SessionTestBed
-from tests.test_helpers import DummyProjectTree
 from tests.test_tool_library import FixedLLMProvider
 from tests.tool_calls import bash, complete_task, subagent, wait
 
@@ -176,9 +171,8 @@ def _factory(llm_provider, inboxes=None, event_bus=None) -> AgentFactory:
     event_bus = event_bus or SimpleEventBus()
     inboxes = inboxes or AgentInboxes()
     ReportToParent(event_bus, inboxes)
-    return AgentFactory(
+    return create_agent_factory(
         event_bus=event_bus,
-        tool_library_factory=AllToolsFactory(FileIntents(), FileTodos()),
         agent_library=InMemoryAgentLibrary(
             agent="""---
 name: Agent
@@ -189,10 +183,6 @@ name: Coding
         ),
         inboxes=inboxes,
         llm_provider=llm_provider,
-        project_tree=DummyProjectTree(),
-        event_store=NoOpEventStore(),
-        agent_task_manager=AgentTaskManager(),
-        observation=None,
     )
 
 

@@ -1,11 +1,6 @@
 import pytest
 
-from simple_agent.application.agent_factory import AgentFactory
-from simple_agent.application.agent_id import AgentId
-from simple_agent.application.agent_task_manager import AgentTaskManager
-from simple_agent.application.agent_type import AgentType
 from simple_agent.application.event_bus import SimpleEventBus
-from simple_agent.application.event_store import NoOpEventStore
 from simple_agent.application.llm import (
     LLM,
     ChatMessages,
@@ -14,12 +9,8 @@ from simple_agent.application.llm import (
     TokenUsage,
     UserMessage,
 )
-from simple_agent.application.session import Session
-from tests.event_spy import EventSpy
-from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.inboxes_stub import ScriptedInboxes
-from tests.test_helpers import DummyProjectTree, create_session_args
-from tests.test_tool_library import ToolLibraryFactoryStub
+from tests.test_helpers import create_session_args
 
 
 class MockLLM(LLM):
@@ -55,7 +46,7 @@ class MockLLMProvider(LLMProvider):
 
 
 @pytest.mark.asyncio
-async def test_model_switching_uses_new_llm_instance():
+async def test_model_switching_uses_new_llm_instance(create_session):
     # Setup
     event_bus = SimpleEventBus()
     llm_provider = MockLLMProvider()
@@ -65,38 +56,8 @@ async def test_model_switching_uses_new_llm_instance():
         event_bus, inputs=["Hello", "/model specialized-gpt", "Do verify"]
     )
 
-    starting_agent_id = AgentId("Agent")
-    event_store = NoOpEventStore()
-    agent_task_manager = AgentTaskManager()
-    agent_factory = AgentFactory(
-        event_bus,
-        ToolLibraryFactoryStub(
-            llm_provider.get("default"),
-            interrupts=[],
-            event_bus=event_bus,
-        ),
-        InMemoryAgentLibrary(
-            agent="""---
-name: Agent
----"""
-        ),
-        inboxes,
-        llm_provider,
-        DummyProjectTree(),
-        event_store=event_store,
-        agent_task_manager=agent_task_manager,
-        observation=None,
-    )
-    session = Session(
-        starting_agent_id,
-        AgentType("agent"),
-        event_bus=event_bus,
-        agent_factory=agent_factory,
-        inboxes=inboxes,
-        agent_task_manager=agent_task_manager,
-        observation=None,
-        event_store=event_store,
-        history_display=EventSpy(),
+    session = create_session(
+        event_bus=event_bus, inboxes=inboxes, llm_provider=llm_provider
     )
 
     # Run

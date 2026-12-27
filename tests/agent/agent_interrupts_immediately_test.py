@@ -4,12 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from simple_agent.application.agent import Agent
-from simple_agent.application.agent_id import AgentId
-from simple_agent.application.brain import Brain
-from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.inbox import Inbox
-from simple_agent.application.llm import Messages
 from simple_agent.application.tool_library import (
     Tool,
     ToolInvocation,
@@ -38,35 +33,11 @@ def _make_inbox_with_message(message: str) -> Inbox:
     return inbox
 
 
-class EmptyToolLibrary:
-    def __init__(self):
-        self.tools: list[Tool] = []
-
-    async def execute_tool_call(self, tool_call: ToolInvocation):
-        return SingleToolResult()
-
-
 @pytest.mark.asyncio
-async def test_cancel_interrupts_during_llm_call():
+async def test_cancel_interrupts_during_llm_call(create_agent, create_brain):
     """Cancelling the agent task should immediately interrupt a slow LLM call."""
-    event_bus = SimpleEventBus()
-
-    llm = SlowLLM()
-    llm_provider = Mock()
-    llm_provider.get.return_value = llm
-
-    agent = Agent(
-        agent_id=AgentId("test"),
-        brain=Brain(
-            name="Test Agent",
-            system_prompt="system prompt",
-            llm=llm,
-            tools=EmptyToolLibrary(),
-        ),
-        llm_provider=llm_provider,
-        inbox=_make_inbox_with_message("Hello"),
-        event_bus=event_bus,
-        context=Messages(system_prompt="system prompt"),
+    agent = create_agent(
+        brain=create_brain(llm=SlowLLM()), inbox=_make_inbox_with_message("Hello")
     )
 
     start = time.monotonic()
@@ -123,29 +94,13 @@ class ToolCallingToolLibrary:
 
 
 @pytest.mark.asyncio
-async def test_cancel_interrupts_during_tool_execution():
+async def test_cancel_interrupts_during_tool_execution(create_agent, create_brain):
     """Cancelling the agent task should immediately interrupt a slow tool call."""
-    event_bus = SimpleEventBus()
-
-    slow_tool = SlowTool()
-    tool_library = ToolCallingToolLibrary(slow_tool)
-
-    llm = ToolCallingLLM()
-    llm_provider = Mock()
-    llm_provider.get.return_value = llm
-
-    agent = Agent(
-        agent_id=AgentId("test"),
-        brain=Brain(
-            name="Test Agent",
-            system_prompt="system prompt",
-            llm=llm,
-            tools=tool_library,
+    agent = create_agent(
+        brain=create_brain(
+            llm=ToolCallingLLM(), tools=ToolCallingToolLibrary(SlowTool())
         ),
-        llm_provider=llm_provider,
         inbox=_make_inbox_with_message("call the slow tool"),
-        event_bus=event_bus,
-        context=Messages(system_prompt="system prompt"),
     )
 
     start = time.monotonic()

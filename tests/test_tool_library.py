@@ -1,20 +1,12 @@
-from simple_agent.application.agent_factory import AgentFactory
-from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_types import AgentTypes
-from simple_agent.application.event_bus import SimpleEventBus
-from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.tool_library_factory import (
     ToolContext,
     ToolLibraryFactory,
 )
-from simple_agent.infrastructure.agent_library import BuiltinAgentLibrary
 from simple_agent.infrastructure.file_intents import FileIntents
 from simple_agent.infrastructure.file_todos import FileTodos
 from simple_agent.tools import AllTools
-from simple_agent.tools.all_tools import AllToolsFactory
-from tests.no_subagents import no_subagents
-from tests.test_helpers import DummyProjectTree
 
 
 class FixedLLMProvider:
@@ -31,43 +23,11 @@ class FixedLLMProvider:
 
 
 class ToolLibraryStub(AllTools):
-    def __init__(
-        self,
-        llm,
-        interrupts=None,
-        event_bus=None,
-        tool_context: ToolContext | None = None,
-        spawner=None,
-        tool_keys: list[str] | None = None,
-        agent_types: AgentTypes | None = None,
-        agent_library=None,
-    ):
-        actual_event_bus = event_bus if event_bus is not None else SimpleEventBus()
-        actual_tool_context = tool_context
-        actual_spawner: SubagentSpawner | None = spawner
-        actual_agent_types = (
-            agent_types if agent_types is not None else AgentTypes.empty()
-        )
-        if actual_tool_context is None:
-            tool_library_factory = AllToolsFactory(FileIntents(), FileTodos())
-            agent_factory = AgentFactory(
-                event_bus=actual_event_bus,
-                tool_library_factory=tool_library_factory,
-                agent_library=agent_library or BuiltinAgentLibrary(),
-                inboxes=AgentInboxes(),
-                llm_provider=FixedLLMProvider(llm),
-                project_tree=DummyProjectTree(),
-            )
-
-            agent_id = AgentId("Agent")
-            actual_tool_context = ToolContext(tool_keys or [], agent_id)
-            actual_spawner = agent_factory.create_spawner(agent_id)
-            actual_agent_types = AgentTypes(agent_library.list_agent_types())
-
+    def __init__(self, tool_context, spawner, agent_types, interrupts=None):
         super().__init__(
-            tool_context=actual_tool_context,
-            spawner=actual_spawner or no_subagents,
-            agent_types=actual_agent_types,
+            tool_context=tool_context,
+            spawner=spawner,
+            agent_types=agent_types,
             intents=FileIntents(),
             todos=FileTodos(),
         )
@@ -88,19 +48,8 @@ class ToolLibraryStub(AllTools):
 
 
 class ToolLibraryFactoryStub(ToolLibraryFactory):
-    def __init__(
-        self,
-        llm,
-        interrupts=None,
-        event_bus=None,
-        all_displays=None,
-        agent_library=None,
-    ):
-        self._llm = llm
+    def __init__(self, interrupts=None):
         self._interrupts = interrupts
-        self._event_bus = event_bus
-        self._all_displays = all_displays
-        self._agent_library = agent_library or BuiltinAgentLibrary()
 
     def create(
         self,
@@ -109,11 +58,5 @@ class ToolLibraryFactoryStub(ToolLibraryFactory):
         agent_types: AgentTypes,
     ) -> AllTools:
         return ToolLibraryStub(
-            self._llm,
-            interrupts=self._interrupts,
-            event_bus=self._event_bus,
-            tool_context=tool_context,
-            spawner=spawner,
-            agent_types=agent_types,
-            agent_library=self._agent_library,
+            tool_context, spawner, agent_types, interrupts=self._interrupts
         )

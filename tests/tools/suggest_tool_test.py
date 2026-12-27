@@ -1,7 +1,8 @@
 import pytest
 
 from simple_agent.application.tool_library import ToolCall
-from tests.test_helpers import create_all_tools_for_test, verify_tool
+from tests.creation import create_all_tools_for_test
+from tests.test_helpers import verify_tool
 from tests.tool_calls import suggest
 
 pytestmark = pytest.mark.asyncio
