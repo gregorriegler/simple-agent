@@ -8,6 +8,7 @@ from simple_agent.application.agent_type import AgentType
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.events import (
     AgentFinishedEvent,
+    AgentStartedEvent,
     ToolResultEvent,
     UserPromptedEvent,
     UserPromptRequestedEvent,
@@ -165,6 +166,21 @@ async def test_background_subagent_that_ends_with_text_does_not_take_the_parents
     )
     inboxes.close()
     await asyncio.gather(*_other_tasks(), return_exceptions=True)
+
+
+async def test_a_new_spawner_for_the_same_parent_keeps_counting_the_subagents():
+    """Switching the agent builds a new spawner while the old subagents may still run."""
+    event_bus = SimpleEventBus()
+    started = []
+    event_bus.subscribe(AgentStartedEvent, Call(lambda e: started.append(e.agent_id)))
+    llm = create_llm_stub([complete_task("done")])
+    factory = _factory(FixedLLMProvider(llm), event_bus=event_bus)
+
+    for _ in range(2):
+        spawn = factory.create_spawner(AgentId("Agent"))
+        await spawn(AgentType("coding"), "do the sub task", True).result()
+
+    assert started == [AgentId("Agent/Coding"), AgentId("Agent/Coding-2")]
 
 
 def _factory(llm_provider, inboxes=None, event_bus=None) -> AgentFactory:
