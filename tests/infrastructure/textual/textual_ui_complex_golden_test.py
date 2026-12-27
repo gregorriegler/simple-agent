@@ -27,6 +27,7 @@ from tests.infrastructure.textual.test_utils import (
     MockUserInput,
     dump_ascii_screen,
     dump_ui_state,
+    eventually,
 )
 
 
@@ -97,6 +98,11 @@ async def test_golden_complex_scenarios(tmp_path, monkeypatch):
         capture_step("SubAgent Spoke")
 
         app.on_domain_event_message(DomainEventMessage(SessionEndedEvent(sub_agent_id)))
+        await eventually(
+            pilot,
+            lambda: not app.query("#tab-SubAgent"),
+            "the closed tab to be gone",
+        )
         await pilot.pause()
         capture_step("SubAgent Ended")
 
