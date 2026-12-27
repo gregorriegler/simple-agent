@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from simple_agent.application.agent_choice import ORIGINAL_CHOICE, last_choice
+from simple_agent.application.agent_choice import ORIGINAL_CHOICE
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_library import AgentLibrary
@@ -12,9 +12,6 @@ from simple_agent.application.display_type import DisplayType
 from simple_agent.application.event_bus import EventBus, EventHandler
 from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import AgentEvent, SessionStartedEvent
-from simple_agent.application.events_to_messages import (
-    events_to_messages,
-)
 from simple_agent.application.history_replayer import HistoryReplayer
 from simple_agent.application.inboxes import Inboxes
 from simple_agent.application.llm import LLMProvider, Messages
@@ -97,9 +94,8 @@ class Session:
             unfinished_subagents = await history_replayer.replay_all_agents_async(
                 self._starting_agent_id
             )
-            events = self._event_store.load_events(self._starting_agent_id)
-            context = events_to_messages(events, self._starting_agent_id)
-            choice = last_choice(events, self._starting_agent_id)
+            context = agent_factory.history_of(self._starting_agent_id)
+            choice = agent_factory.choice_of(self._starting_agent_id)
         else:
             context = Messages()
             choice = ORIGINAL_CHOICE
