@@ -2,23 +2,12 @@ from simple_agent.application.agent_choice import standing_switches
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import (
-    AgentChangedEvent,
     AgentEvent,
     AgentFinishedEvent,
-    AgentStartedEvent,
-    AssistantRespondedEvent,
-    AssistantSaidEvent,
-    AssistantThoughtEvent,
+    CheckpointReachedEvent,
     ConversationClearedEvent,
-    ErrorEvent,
-    ModelChangedEvent,
     SessionEndedEvent,
-    SessionInterruptedEvent,
     SessionStartedEvent,
-    ToolCalledEvent,
-    ToolCancelledEvent,
-    ToolResultEvent,
-    UserPromptedEvent,
     UserPromptRequestedEvent,
 )
 from simple_agent.application.session_storage import SessionStorage
@@ -29,56 +18,11 @@ from simple_agent.infrastructure.file_system_agent_state_cleanup import (
 from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 
-LOGGED_EVENTS = (
+NOT_PERSISTED_EVENTS = (
     SessionStartedEvent,
-    UserPromptRequestedEvent,
-    UserPromptedEvent,
-    AssistantSaidEvent,
-    AssistantThoughtEvent,
-    ToolCalledEvent,
-    ToolResultEvent,
-    SessionInterruptedEvent,
-    ErrorEvent,
     SessionEndedEvent,
-    AgentStartedEvent,
-    AgentChangedEvent,
-)
-
-DISPLAYED_EVENTS = (
-    AgentStartedEvent,
-    SessionStartedEvent,
     UserPromptRequestedEvent,
-    ConversationClearedEvent,
-    UserPromptedEvent,
-    AssistantSaidEvent,
-    AssistantRespondedEvent,
-    AssistantThoughtEvent,
-    ModelChangedEvent,
-    AgentChangedEvent,
-    ToolCalledEvent,
-    ToolResultEvent,
-    ToolCancelledEvent,
-    SessionInterruptedEvent,
-    ErrorEvent,
-    SessionEndedEvent,
-    AgentFinishedEvent,
-)
-
-PERSISTED_EVENTS = (
-    UserPromptedEvent,
-    AssistantRespondedEvent,
-    AssistantSaidEvent,
-    AssistantThoughtEvent,
-    ToolCalledEvent,
-    ToolResultEvent,
-    ToolCancelledEvent,
-    AgentStartedEvent,
-    AgentFinishedEvent,
-    ConversationClearedEvent,
-    ModelChangedEvent,
-    AgentChangedEvent,
-    SessionInterruptedEvent,
-    ErrorEvent,
+    CheckpointReachedEvent,
 )
 
 
@@ -113,7 +57,8 @@ class PersistEvents:
         self._event_store = event_store
 
     def handle(self, event: AgentEvent) -> None:
-        self._event_store.persist(event)
+        if not isinstance(event, NOT_PERSISTED_EVENTS):
+            self._event_store.persist(event)
 
 
 class RotateSession:
@@ -136,8 +81,7 @@ def subscribe_events(
     agent_state_cleanup: FileSystemAgentStateCleanup,
     app: TextualApp | None = None,
 ):
-    for event_type in LOGGED_EVENTS:
-        event_bus.subscribe(event_type, event_logger)
+    event_bus.subscribe(AgentEvent, event_logger)
 
     event_bus.subscribe(
         AgentFinishedEvent, CleanupFinishedSubagent(agent_state_cleanup)
@@ -147,9 +91,7 @@ def subscribe_events(
     )
 
     if app:
-        post_to_app = PostToApp(app)
-        for event_type in DISPLAYED_EVENTS:
-            event_bus.subscribe(event_type, post_to_app)
+        event_bus.subscribe(AgentEvent, PostToApp(app))
 
 
 def subscribe_persistence(
@@ -157,9 +99,7 @@ def subscribe_persistence(
     event_store: EventStore,
     session: SessionStorage | None = None,
 ):
-    persist_events = PersistEvents(event_store)
-    for event_type in PERSISTED_EVENTS:
-        event_bus.subscribe(event_type, persist_events)
+    event_bus.subscribe(AgentEvent, PersistEvents(event_store))
 
     if session is not None:
         # Once the main agent is cleared it continues as a fresh session, so
