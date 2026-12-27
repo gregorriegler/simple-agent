@@ -12,7 +12,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='Starting new session'...
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
@@ -59,7 +59,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='Starting new session'...
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
@@ -108,7 +108,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='Starting new session'...
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
@@ -157,7 +157,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='Starting new session'...
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
@@ -210,7 +210,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='Starting new session'...
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
@@ -267,7 +267,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='Starting new session'...
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'

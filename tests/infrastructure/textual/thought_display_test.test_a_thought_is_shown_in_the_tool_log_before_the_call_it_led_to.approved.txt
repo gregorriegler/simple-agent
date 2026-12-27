@@ -11,7 +11,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Collapsible id='None' classes='-collapsed thought' title='💭 thought' collapsed=True
                   CollapsibleTitle id='None' classes='' content='▶ 💭 thought'

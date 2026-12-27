@@ -1,6 +1,4 @@
-from rich.markup import escape
 from textual.containers import Vertical
-from textual.widgets import Static
 
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.tool_results import ToolResult
@@ -11,6 +9,7 @@ from simple_agent.infrastructure.textual.resizable_container import (
     ResizableVertical,
 )
 from simple_agent.infrastructure.textual.smart_input import SmartInput
+from simple_agent.infrastructure.textual.widgets.agent_header import AgentHeader
 from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree
 from simple_agent.infrastructure.textual.widgets.todo_view import TodoView
 from simple_agent.infrastructure.textual.widgets.tool_log import ToolLog
@@ -48,7 +47,7 @@ class AgentWorkspace(Vertical):
         )
         self.left_panel.set_bottom_visibility(self.todo_view.has_content)
 
-        self.header = Static(classes="agent-header")
+        self.header = AgentHeader(str(agent_id))
         self.tool_log = ToolLog(id=tool_results_id)
         self.right_panel = Vertical(self.header, self.tool_log)
 
@@ -60,9 +59,6 @@ class AgentWorkspace(Vertical):
         self.smart_input = SmartInput(provider=suggestion_provider, id="user-input")
 
         super().__init__(self.split_view, self.smart_input, **kwargs)
-
-    def show_title(self, title: str) -> None:
-        self.header.update(escape(title))
 
     def begin_replay(self) -> None:
         self.tool_log.begin_replay()
@@ -94,8 +90,8 @@ class AgentWorkspace(Vertical):
     def add_user_message(self, message: str) -> None:
         self.tool_log.add_user_message(message)
 
-    def add_assistant_message(self, message: str, agent_name: str) -> None:
-        self.tool_log.add_assistant_message(message, agent_name)
+    def add_assistant_message(self, message: str) -> None:
+        self.tool_log.add_assistant_message(message, self.header.agent_name)
 
     def clear(self) -> None:
         self.tool_log.clear()

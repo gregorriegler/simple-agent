@@ -12,7 +12,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
           SmartInput id='user-input' classes='' text=''
     AutocompletePopup id='None' classes=''
@@ -57,7 +57,7 @@ Active Tab: tab-SubAgent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
           SmartInput id='user-input' classes='' text=''
         ResizableHorizontal id='tab-SubAgent' classes=''
@@ -69,7 +69,7 @@ Active Tab: tab-SubAgent
                 Markdown id='log-SubAgent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-SubAgent' classes=''
           SmartInput id='user-input' classes='' text=''
     AutocompletePopup id='None' classes=''
@@ -115,7 +115,7 @@ Active Tab: tab-SubAgent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
           SmartInput id='user-input' classes='' text=''
         ResizableHorizontal id='tab-SubAgent' classes=''
@@ -127,7 +127,7 @@ Active Tab: tab-SubAgent
                 Markdown id='log-SubAgent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-SubAgent' classes=''
                 Markdown id='None' classes='message' source='**SubAgent:** Hello from SubAgent'...
                   MarkdownParagraph id='None' classes='level-0' content='SubAgent: Hello from SubAgent'
@@ -175,7 +175,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
           SmartInput id='user-input' classes='' text=''
     AutocompletePopup id='None' classes=''
@@ -221,7 +221,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='\n**❌ Error: Something went wrong**'...
                   MarkdownParagraph id='None' classes='level-0' content='❌ Error: Something went wrong'
@@ -269,7 +269,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='\n**❌ Error: Something went wrong**'...
                   MarkdownParagraph id='None' classes='level-0' content='❌ Error: Something went wrong'
@@ -319,7 +319,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='\n**❌ Error: Something went wrong**'...
                   MarkdownParagraph id='None' classes='level-0' content='❌ Error: Something went wrong'
@@ -373,7 +373,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='\n**❌ Error: Something went wrong**'...
                   MarkdownParagraph id='None' classes='level-0' content='❌ Error: Something went wrong'
@@ -431,7 +431,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='\n**❌ Error: Something went wrong**'...
                   MarkdownParagraph id='None' classes='level-0' content='❌ Error: Something went wrong'
@@ -493,7 +493,7 @@ Active Tab: tab-Agent
                 Markdown id='log-Agent-todos' classes='' source=''...
             Splitter id='None' classes=''
             Vertical id='None' classes=''
-              Static id='None' classes='agent-header'
+              AgentHeader id='None' classes='agent-header'
               VerticalScroll id='tool-results-Agent' classes=''
                 Markdown id='None' classes='message' source='\n**❌ Error: Something went wrong**'...
                   MarkdownParagraph id='None' classes='level-0' content='❌ Error: Something went wrong'

@@ -382,14 +382,5 @@ class TextualApp(App):
             workspace = None
         return workspace.agent_id if workspace else self._root_agent_id
 
-    def add_subagent_tab(self, agent_id: AgentId, tab_title: str) -> tuple[str, str]:
-        return self.query_one(AgentTabs).add_subagent_tab(agent_id, tab_title)
-
-    def remove_subagent_tab(self, agent_id: AgentId) -> None:
-        self.query_one(AgentTabs).remove_subagent_tab(agent_id)
-
-    def update_tab_title(self, agent_id: AgentId, title: str) -> None:
-        self.query_one(AgentTabs).update_tab_title(agent_id, title)
-
     def on_domain_event_message(self, message: DomainEventMessage) -> None:
         self.query_one(AgentTabs).handle_event(message.event)
