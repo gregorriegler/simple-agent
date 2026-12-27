@@ -1,3 +1,5 @@
+import asyncio
+
 from textual.app import App, ComposeResult
 from textual.widgets import Markdown
 
@@ -61,6 +63,15 @@ class AgentTabsUi:
     async def finish(self, agent: str) -> None:
         self._tabs.handle_event(AgentFinishedEvent(AgentId(agent)))
         await self._pilot.pause()
+        async with asyncio.timeout(5):
+            while self._is_closing_a_tab():
+                await self._pilot.pause()
+
+    def _is_closing_a_tab(self) -> bool:
+        return any(
+            not self._tabs.has_agent_tab(pane.agent_id)
+            for pane in self._tabs.query_children(AgentWorkspace)
+        )
 
     async def say(self, agent: str, message: str) -> None:
         self._tabs.handle_event(AssistantSaidEvent(AgentId(agent), message))
