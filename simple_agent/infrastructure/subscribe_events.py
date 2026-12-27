@@ -120,6 +120,8 @@ class RotateSession:
         self._session = session
 
     def handle(self, event: SessionClearedEvent) -> None:
+        if event.agent_id and event.agent_id.has_parent():
+            return
         self._session.rotate()
 
 
@@ -153,6 +155,6 @@ def subscribe_persistence(
         event_bus.subscribe(event_type, persist_events)
 
     if session is not None:
-        # A cleared conversation continues as a fresh session, so nothing before
-        # the clear is replayed or resumed.
+        # Once the main agent is cleared it continues as a fresh session, so
+        # nothing before the clear is replayed or resumed.
         event_bus.subscribe(SessionClearedEvent, RotateSession(session))

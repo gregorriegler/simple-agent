@@ -46,3 +46,20 @@ def test_continuing_after_a_clear_only_sees_the_new_session(tmp_path):
     events = FileEventStore(continued).load_all_events()
 
     assert [e.input_text for e in events] == ["After"]
+
+
+def test_clearing_a_subagent_keeps_the_history_of_the_main_agent(tmp_path):
+    storage = _storage(tmp_path)
+    event_bus = SimpleEventBus()
+    subscribe_persistence(event_bus, FileEventStore(storage), storage)
+
+    event_bus.publish(UserPromptedEvent(agent_id=AGENT, input_text="Before"))
+    event_bus.publish(SessionClearedEvent(agent_id=AgentId("Agent/Coding")))
+    event_bus.publish(UserPromptedEvent(agent_id=AGENT, input_text="After"))
+
+    continued = FileSessionStorage.create(
+        tmp_path / "sessions", continue_session=True, cwd=tmp_path
+    )
+    events = FileEventStore(continued).load_events(AGENT)
+
+    assert [e.input_text for e in events] == ["Before", "After"]
