@@ -11,7 +11,6 @@ from typing import Any, Protocol, cast
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
-from simple_agent.application.display_type import DisplayType
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.events import UserPromptRequestedEvent
 from simple_agent.application.inboxes import AgentInboxes
@@ -248,13 +247,12 @@ def parse_args(argv=None) -> SessionArgs:
     parser.add_argument("message", nargs="*", help="Message to send to the agent")
     parsed = parser.parse_args(argv)
     return SessionArgs(
-        bool(getattr(parsed, "continue")),
-        build_start_message(parsed.message),
-        bool(parsed.system_prompt),
-        DisplayType.TEXTUAL,
-        bool(parsed.stub),
-        bool(parsed.non_interactive),
-        parsed.agent,
+        continue_session=bool(getattr(parsed, "continue")),
+        start_message=build_start_message(parsed.message),
+        show_system_prompt=bool(parsed.system_prompt),
+        stub_llm=bool(parsed.stub),
+        non_interactive=bool(parsed.non_interactive),
+        agent=parsed.agent,
     )
 
 

@@ -6,7 +6,6 @@ from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.checkpoint_detector import CheckpointDetector
-from simple_agent.application.display_type import DisplayType
 from simple_agent.application.event_bus import EventBus, EventHandler
 from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import AgentEvent, SessionStartedEvent
@@ -22,7 +21,6 @@ class SessionArgs:
     continue_session: bool = False
     start_message: str | None = None
     show_system_prompt: bool = False
-    display_type: DisplayType = DisplayType.TEXTUAL
     stub_llm: bool = False
     non_interactive: bool = False
     agent: str | None = None
