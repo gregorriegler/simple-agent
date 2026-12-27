@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from simple_agent.application.agent import Agent
+from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
@@ -100,23 +101,32 @@ model: new-model
 ---""",
     )
 
-    session = Session(
-        AgentId("Agent"),
-        AgentType("agent"),
-        event_bus=event_bus,
-        tool_library_factory=ToolLibraryFactoryStub(
+    event_store = NoOpEventStore()
+    agent_task_manager = AgentTaskManager()
+    agent_factory = AgentFactory(
+        event_bus,
+        ToolLibraryFactoryStub(
             llm_provider.get("default-model"),
             interrupts=[],
             event_bus=event_bus,
             agent_library=agent_library,
         ),
-        agent_library=agent_library,
+        agent_library,
+        inboxes,
+        llm_provider,
+        DummyProjectTree(),
+        event_store=event_store,
+        agent_task_manager=agent_task_manager,
+    )
+    session = Session(
+        AgentId("Agent"),
+        AgentType("agent"),
+        event_bus=event_bus,
+        agent_factory=agent_factory,
         inboxes=inboxes,
-        llm_provider=llm_provider,
-        project_tree=DummyProjectTree(),
-        event_store=NoOpEventStore(),
+        event_store=event_store,
         history_display=EventSpy(),
-        agent_task_manager=AgentTaskManager(),
+        agent_task_manager=agent_task_manager,
     )
 
     await session.run_async(create_session_args(False, start_message="Start"))

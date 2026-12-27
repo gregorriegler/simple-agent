@@ -1,5 +1,6 @@
 import pytest
 
+from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
@@ -65,25 +66,34 @@ async def test_model_switching_uses_new_llm_instance():
     )
 
     starting_agent_id = AgentId("Agent")
-    session = Session(
-        starting_agent_id,
-        AgentType("agent"),
-        event_bus=event_bus,
-        tool_library_factory=ToolLibraryFactoryStub(
+    event_store = NoOpEventStore()
+    agent_task_manager = AgentTaskManager()
+    agent_factory = AgentFactory(
+        event_bus,
+        ToolLibraryFactoryStub(
             llm_provider.get("default"),
             interrupts=[],
             event_bus=event_bus,
         ),
-        agent_library=InMemoryAgentLibrary(
+        InMemoryAgentLibrary(
             agent="""---
 name: Agent
 ---"""
         ),
+        inboxes,
+        llm_provider,
+        DummyProjectTree(),
+        event_store=event_store,
+        agent_task_manager=agent_task_manager,
+    )
+    session = Session(
+        starting_agent_id,
+        AgentType("agent"),
+        event_bus=event_bus,
+        agent_factory=agent_factory,
         inboxes=inboxes,
-        llm_provider=llm_provider,
-        project_tree=DummyProjectTree(),
-        agent_task_manager=AgentTaskManager(),
-        event_store=NoOpEventStore(),
+        agent_task_manager=agent_task_manager,
+        event_store=event_store,
         history_display=EventSpy(),
     )
 

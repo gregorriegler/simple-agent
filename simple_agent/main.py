@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any, Protocol, cast
 
+from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.display_type import DisplayType
 from simple_agent.application.event_bus import SimpleEventBus
@@ -134,27 +135,36 @@ async def _run_main(
         available_agents=agent_library.list_agent_types(),
         declarations=TOOL_DECLARATIONS,
     )
+    observation = Observation(
+        event_bus,
+        create_observer_library(user_config),
+        GitChangeReporter(Path(cwd)),
+        agent_task_manager,
+        intents,
+        inboxes,
+    )
+    agent_factory = AgentFactory(
+        event_bus,
+        tool_library_factory,
+        agent_library,
+        inboxes,
+        llm_provider,
+        project_tree,
+        event_store=event_store,
+        agent_task_manager=agent_task_manager,
+        observation=observation,
+    )
     session = Session(
         starting_agent_id,
         get_starting_agent(user_config, args),
         event_bus=event_bus,
-        tool_library_factory=tool_library_factory,
-        agent_library=agent_library,
+        agent_factory=agent_factory,
         inboxes=inboxes,
-        llm_provider=llm_provider,
-        project_tree=project_tree,
         event_store=event_store,
         history_display=PostToApp(textual_app),
         agent_task_manager=agent_task_manager,
         on_replay_complete=textual_app.end_replay,
-        observation=Observation(
-            event_bus,
-            create_observer_library(user_config),
-            GitChangeReporter(Path(cwd)),
-            agent_task_manager,
-            intents,
-            inboxes,
-        ),
+        observation=observation,
     )
     subscribe_events(event_bus, event_logger, agent_state_cleanup, textual_app)
     subscribe_persistence(event_bus, event_store, session_storage)

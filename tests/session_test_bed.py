@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import Sequence
 
+from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
@@ -309,27 +310,35 @@ name: Orchestrator
         root_agent_id = AgentId("Agent")
         agent_task_manager = AgentTaskManager()
         event_store = self._event_store or NoOpEventStore()
+        observation = Observation(
+            event_bus,
+            ObserverLibraryStub(),
+            ChangeReporterStub(self._diffs),
+            agent_task_manager,
+            FileIntents(),
+            inboxes,
+        )
+        agent_factory = AgentFactory(
+            event_bus,
+            tool_library_factory,
+            agent_library,
+            inboxes,
+            self._llm_provider or LLMProviderStub(self._llm, self._observer_llm),
+            DummyProjectTree(),
+            event_store=event_store,
+            agent_task_manager=agent_task_manager,
+            observation=observation,
+        )
         session = Session(
             root_agent_id,
             AgentType("agent"),
             event_bus=event_bus,
-            tool_library_factory=tool_library_factory,
-            agent_library=agent_library,
+            agent_factory=agent_factory,
             inboxes=inboxes,
-            llm_provider=self._llm_provider
-            or LLMProviderStub(self._llm, self._observer_llm),
-            project_tree=DummyProjectTree(),
             event_store=event_store,
             history_display=event_spy,
             agent_task_manager=agent_task_manager,
-            observation=Observation(
-                event_bus,
-                ObserverLibraryStub(),
-                ChangeReporterStub(self._diffs),
-                agent_task_manager,
-                FileIntents(),
-                inboxes,
-            ),
+            observation=observation,
         )
 
         if self._cancel_on is not None:

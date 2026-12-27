@@ -3,7 +3,6 @@ from dataclasses import dataclass
 
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
-from simple_agent.application.agent_library import AgentLibrary
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.checkpoint_detector import CheckpointDetector
@@ -13,12 +12,9 @@ from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import AgentEvent, SessionStartedEvent
 from simple_agent.application.history_replayer import HistoryReplayer
 from simple_agent.application.inboxes import Inboxes
-from simple_agent.application.llm import LLMProvider
 from simple_agent.application.observation import Observation
 from simple_agent.application.on_complete import OnComplete
-from simple_agent.application.project_tree import ProjectTree
 from simple_agent.application.report_to_parent import ReportToParent
-from simple_agent.application.tool_library_factory import ToolLibraryFactory
 
 
 @dataclass
@@ -38,11 +34,8 @@ class Session:
         starting_agent_id: AgentId,
         starting_agent_type: AgentType,
         event_bus: EventBus,
-        tool_library_factory: ToolLibraryFactory,
-        agent_library: AgentLibrary,
+        agent_factory: AgentFactory,
         inboxes: Inboxes,
-        llm_provider: LLMProvider,
-        project_tree: ProjectTree,
         event_store: EventStore,
         history_display: EventHandler[AgentEvent],
         agent_task_manager: AgentTaskManager,
@@ -52,11 +45,7 @@ class Session:
         self._starting_agent_id = starting_agent_id
         self._starting_agent_type = starting_agent_type
         self._event_bus = event_bus
-        self._tool_library_factory = tool_library_factory
-        self._agent_library = agent_library
-        self._inboxes = inboxes
-        self._llm_provider = llm_provider
-        self._project_tree = project_tree
+        self._agent_factory = agent_factory
         self._event_store = event_store
         self._history_display = history_display
         self._agent_task_manager = agent_task_manager
@@ -74,18 +63,6 @@ class Session:
         self,
         args: SessionArgs,
     ):
-        agent_factory = AgentFactory(
-            self._event_bus,
-            self._tool_library_factory,
-            self._agent_library,
-            self._inboxes,
-            self._llm_provider,
-            self._project_tree,
-            event_store=self._event_store,
-            agent_task_manager=self._agent_task_manager,
-            observation=self._observation,
-        )
-
         self._event_bus.publish(
             SessionStartedEvent(self._starting_agent_id, args.continue_session)
         )
@@ -100,15 +77,15 @@ class Session:
         if self._on_replay_complete:
             self._on_replay_complete()
 
-        agent_factory.create_inbox(self._starting_agent_id, args.start_message)
+        self._agent_factory.create_inbox(self._starting_agent_id, args.start_message)
         if args.continue_session:
-            agent = agent_factory.create_agent_from_history(
+            agent = self._agent_factory.create_agent_from_history(
                 self._starting_agent_id,
                 self._starting_agent_type,
                 OnComplete.HUMAN_REVIEW,
             )
         else:
-            agent = agent_factory.create_new_agent(
+            agent = self._agent_factory.create_new_agent(
                 self._starting_agent_id, self._starting_agent_type
             )
 
@@ -117,7 +94,7 @@ class Session:
                 continue
             if self._resumed_as_observer(event.agent_id, event.agent_type):
                 continue
-            subagent = agent_factory.create_agent_from_history(
+            subagent = self._agent_factory.create_agent_from_history(
                 event.agent_id, event.agent_type, event.on_complete
             )
             self._agent_task_manager.start_task(event.agent_id, subagent.start())
