@@ -53,6 +53,7 @@ class TestEventSerializer:
             response="Hi there!",
             model="claude-sonnet-4-20250514",
             token_usage_display="0.1%",
+            tool_calls={"call-1": ToolCall("bash", {"command": "ls"}, {"id": "x"})},
         )
 
         result = EventSerializer.to_dict(event)
@@ -63,6 +64,14 @@ class TestEventSerializer:
             "response": "Hi there!",
             "model": "claude-sonnet-4-20250514",
             "token_usage_display": "0.1%",
+            "tool_calls": [
+                {
+                    "call_id": "call-1",
+                    "tool_name": "bash",
+                    "named_arguments": {"command": "ls"},
+                    "provider_state": {"id": "x"},
+                }
+            ],
         }
 
     def test_deserialize_assistant_responded_event(self):
@@ -72,6 +81,14 @@ class TestEventSerializer:
             "response": "Hi there!",
             "model": "claude-sonnet-4-20250514",
             "token_usage_display": "0.1%",
+            "tool_calls": [
+                {
+                    "call_id": "call-1",
+                    "tool_name": "bash",
+                    "named_arguments": {"command": "ls"},
+                    "provider_state": {"id": "x"},
+                }
+            ],
         }
 
         result = EventSerializer.from_dict(data)
@@ -81,6 +98,9 @@ class TestEventSerializer:
         assert result.response == "Hi there!"
         assert result.model == "claude-sonnet-4-20250514"
         assert result.token_usage_display == "0.1%"
+        assert result.tool_calls == {
+            "call-1": ToolCall("bash", {"command": "ls"}, {"id": "x"})
+        }
 
     def test_serialize_agent_started_event(self):
         event = AgentStartedEvent(

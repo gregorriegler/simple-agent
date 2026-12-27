@@ -56,7 +56,7 @@ class EventSpy:
         for event in self.events:
             field_values = []
             for field in fields(event):
-                if field.name != "agent_id":
+                if field.name not in ("agent_id", "tool_calls"):
                     field_values.append(_describe(getattr(event, field.name)))
             lines.append(
                 f"{event.agent_id}: {event.event_name:>21}: {' '.join(field_values)}"

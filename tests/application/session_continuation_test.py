@@ -12,9 +12,13 @@ from simple_agent.application.events import (
     UserPromptedEvent,
     UserPromptRequestedEvent,
 )
+from simple_agent.application.events_to_messages import events_to_messages
+from simple_agent.application.llm import AssistantMessage, SystemMessage
+from simple_agent.application.llm_stub import says
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from tests.session_test_bed import CapturingLLM, SessionTestBed
-from tests.tool_calls import cat, complete_task, subagent
+from tests.tool_calls import bash, cat, complete_task, subagent
+from tests.transcript import render_messages
 
 
 @pytest.mark.asyncio
@@ -170,3 +174,24 @@ async def test_escape_interrupts_a_resumed_subagent(tmp_path):
     )
 
     assert interrupted == [AgentId("Agent/Coding")]
+
+
+@pytest.mark.asyncio
+async def test_a_call_that_never_started_stays_in_the_history(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    llm = CapturingLLM()
+    llm.set_responses([says("on it", bash("sleep 5"), bash("echo later")), "Done"])
+
+    result = await (
+        SessionTestBed()
+        .with_llm(llm)
+        .cancelling_when(ToolCalledEvent)
+        .with_user_inputs("run both", "and now?", "\n")
+        .run()
+    )
+
+    live = [m for m in llm.captured_messages[1] if not isinstance(m, SystemMessage)]
+    rebuilt = events_to_messages(result.events.get_all_events(), AgentId("Agent"))
+    assert render_messages(rebuilt.to_list()) == render_messages(
+        [*live, AssistantMessage("Done")]
+    )

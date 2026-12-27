@@ -48,7 +48,7 @@ class TestEventsToMessages:
         message_list = messages.to_list()
         assert message_list == [AssistantMessage("Hi there!")]
 
-    def test_converts_tool_result_to_user_message(self):
+    def test_ignores_a_result_nobody_asked_for(self):
         agent_id = AgentId("Agent")
         events = [
             ToolResultEvent(
@@ -60,8 +60,7 @@ class TestEventsToMessages:
 
         messages = events_to_messages(events, agent_id)
 
-        message_list = messages.to_list()
-        assert message_list == [UserMessage("Tool output here")]
+        assert messages.to_list() == []
 
     def test_session_cleared_resets_messages(self):
         agent_id = AgentId("Agent")
@@ -110,10 +109,13 @@ class TestEventsToMessages:
 
     def test_full_conversation_flow(self):
         agent_id = AgentId("Agent")
+        call = ToolCall("bash", {"command": "ls /"})
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="Do something"),
             AssistantRespondedEvent(
-                agent_id=agent_id, response="I'll use a tool 🛠️[bash ls /]"
+                agent_id=agent_id,
+                response="I'll use a tool",
+                tool_calls={"call-1": call},
             ),
             ToolResultEvent(
                 agent_id=agent_id,
@@ -128,8 +130,8 @@ class TestEventsToMessages:
         message_list = messages.to_list()
         assert len(message_list) == 4
         assert message_list[0] == UserMessage("Do something")
-        assert message_list[1] == AssistantMessage("I'll use a tool 🛠️[bash ls /]")
-        assert message_list[2] == UserMessage("file1.txt\nfile2.txt")
+        assert message_list[1] == AssistantMessage("I'll use a tool", [call])
+        assert message_list[2] == ToolResultMessage(call, "file1.txt\nfile2.txt")
         assert message_list[3] == AssistantMessage("Found 2 files")
 
     def test_empty_events_returns_empty_messages(self):
@@ -158,7 +160,9 @@ class TestEventsToMessages:
         )
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="show my notes"),
-            AssistantRespondedEvent(agent_id=agent_id, response=""),
+            AssistantRespondedEvent(
+                agent_id=agent_id, response="", tool_calls={"call-1": call}
+            ),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolResultEvent(
                 agent_id=agent_id,
@@ -184,7 +188,9 @@ class TestEventsToMessages:
         call = ToolCall("complete-task", {"answer": "done"})
         events = [
             AssistantThoughtEvent(agent_id=agent_id, thought="wrapping up"),
-            AssistantRespondedEvent(agent_id=agent_id, response="All green."),
+            AssistantRespondedEvent(
+                agent_id=agent_id, response="All green.", tool_calls={"call-1": call}
+            ),
             AssistantSaidEvent(agent_id=agent_id, message="All green."),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolResultEvent(
@@ -204,7 +210,11 @@ class TestEventsToMessages:
         first = ToolCall("bash", {"command": "ls"})
         second = ToolCall("bash", {"command": "pwd"})
         events = [
-            AssistantRespondedEvent(agent_id=agent_id, response="on it"),
+            AssistantRespondedEvent(
+                agent_id=agent_id,
+                response="on it",
+                tool_calls={"call-1": first, "call-2": second},
+            ),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=first),
             ToolCalledEvent(agent_id=agent_id, call_id="call-2", call=second),
             ToolResultEvent(
@@ -227,7 +237,9 @@ class TestEventsToMessages:
         agent_id = AgentId("Agent")
         call = ToolCall("bash", {"command": "sleep 5"})
         events = [
-            AssistantRespondedEvent(agent_id=agent_id, response=""),
+            AssistantRespondedEvent(
+                agent_id=agent_id, response="", tool_calls={"call-1": call}
+            ),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolCancelledEvent(agent_id=agent_id, call_id="call-1"),
             UserPromptedEvent(agent_id=agent_id, input_text="and now?"),

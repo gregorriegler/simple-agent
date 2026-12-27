@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from simple_agent.application.agent_id import AgentId
@@ -89,6 +89,7 @@ class AssistantRespondedEvent(AgentEvent):
     response: str = ""
     model: str = ""
     token_usage_display: str = ""
+    tool_calls: dict[str, ToolCall] = field(default_factory=dict)
 
 
 @dataclass

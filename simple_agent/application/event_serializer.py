@@ -41,6 +41,10 @@ class EventSerializer:
                 "response": event.response,
                 "model": event.model,
                 "token_usage_display": event.token_usage_display,
+                "tool_calls": [
+                    {"call_id": call_id, **_call_to_dict(call)}
+                    for call_id, call in event.tool_calls.items()
+                ],
             }
         elif isinstance(event, AssistantSaidEvent):
             return {
@@ -73,9 +77,7 @@ class EventSerializer:
                 "type": "ToolCalledEvent",
                 "agent_id": agent_id_raw,
                 "call_id": event.call_id,
-                "tool_name": event.call.name if event.call else "",
-                "named_arguments": event.call.named_arguments if event.call else {},
-                "provider_state": event.call.provider_state if event.call else {},
+                **_call_to_dict(event.call or ToolCall("")),
             }
         elif isinstance(event, ToolResultEvent):
             status = "success"
@@ -158,6 +160,10 @@ class EventSerializer:
                 response=data.get("response", ""),
                 model=data.get("model", ""),
                 token_usage_display=data.get("token_usage_display", ""),
+                tool_calls={
+                    call["call_id"]: _call_from_dict(call)
+                    for call in data.get("tool_calls", [])
+                },
             )
         elif event_type == "AssistantSaidEvent":
             return AssistantSaidEvent(
@@ -186,11 +192,7 @@ class EventSerializer:
             return ToolCalledEvent(
                 agent_id=agent_id,
                 call_id=data.get("call_id", ""),
-                call=ToolCall(
-                    data.get("tool_name", ""),
-                    named_arguments=data.get("named_arguments") or {},
-                    provider_state=data.get("provider_state") or {},
-                ),
+                call=_call_from_dict(data),
             )
         elif event_type == "ToolResultEvent":
             status_str = data.get("status", "success")
@@ -243,3 +245,19 @@ class EventSerializer:
             )
         else:
             raise ValueError(f"Unknown event type: {event_type}")
+
+
+def _call_to_dict(call: ToolCall) -> dict:
+    return {
+        "tool_name": call.name,
+        "named_arguments": call.named_arguments,
+        "provider_state": call.provider_state,
+    }
+
+
+def _call_from_dict(data: dict) -> ToolCall:
+    return ToolCall(
+        data.get("tool_name", ""),
+        named_arguments=data.get("named_arguments") or {},
+        provider_state=data.get("provider_state") or {},
+    )

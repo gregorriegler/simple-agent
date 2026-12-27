@@ -58,7 +58,9 @@ async def test_tool_called_event_published_before_tool_completes():
         agent_id=AgentId("test"),
     )
 
-    task = asyncio.create_task(executor.execute_tool_calls([tool_call]))
+    task = asyncio.create_task(
+        executor.execute_tool_calls(executor.identify([tool_call]))
+    )
     await asyncio.sleep(0)
     assert called_event.is_set() is True
     assert result_event.is_set() is False
@@ -85,7 +87,7 @@ async def test_huge_tool_result_is_capped():
         agent_id=AgentId("test"),
     )
 
-    result = await executor.execute_tool_calls([tool_call])
+    result = await executor.execute_tool_calls(executor.identify([tool_call]))
 
     assert len(result.message) < 40_000
     assert "truncated" in result.message
@@ -108,7 +110,9 @@ async def test_cancelled_turn_reports_a_result_for_every_call():
         on_result=lambda call, output: recorded.append((call.name, output)),
     )
 
-    task = asyncio.create_task(executor.execute_tool_calls([first, second]))
+    task = asyncio.create_task(
+        executor.execute_tool_calls(executor.identify([first, second]))
+    )
     await asyncio.sleep(0)
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
@@ -128,6 +132,6 @@ async def test_completed_results_are_reported_as_they_arrive():
         on_result=lambda call, output: recorded.append((call.name, output)),
     )
 
-    await executor.execute_tool_calls([call])
+    await executor.execute_tool_calls(executor.identify([call]))
 
     assert recorded == [("huge", "ok")]

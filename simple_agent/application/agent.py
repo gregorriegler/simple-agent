@@ -217,17 +217,19 @@ class Agent(SlashCommandVisitor):
                 turn = self.brain.tools.resolve_tool_calls(
                     response.tool_calls, response.message
                 )
-                if response.answer or response.tool_calls:
-                    self.context.assistant_says(
-                        response.answer,
-                        [invocation.call for invocation in turn.invocations],
-                    )
+                invocations = self.tools_executor.identify(turn.invocations)
+                tool_calls = {
+                    call_id: invocation.call
+                    for call_id, invocation in invocations.items()
+                }
+                self.context.assistant_says(response.answer, list(tool_calls.values()))
                 self.event_bus.publish(
                     AssistantRespondedEvent(
                         self.agent_id,
                         response.answer,
                         model=response.model,
                         token_usage_display=response.token_usage_display(),
+                        tool_calls=tool_calls,
                     )
                 )
 
@@ -236,12 +238,10 @@ class Agent(SlashCommandVisitor):
                         AssistantSaidEvent(self.agent_id, response.message)
                     )
 
-                if not turn.invocations:
+                if not invocations:
                     break
 
-                tool_result = await self.tools_executor.execute_tool_calls(
-                    turn.invocations
-                )
+                tool_result = await self.tools_executor.execute_tool_calls(invocations)
                 if tool_result.do_continue():
                     self._append_pending_user_messages()
 
