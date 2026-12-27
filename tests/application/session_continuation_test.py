@@ -4,9 +4,11 @@ from approvaltests import verify
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.events import (
+    AgentChangedEvent,
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
+    ModelChangedEvent,
     SessionInterruptedEvent,
     ToolCalledEvent,
     UserPromptedEvent,
@@ -14,7 +16,7 @@ from simple_agent.application.events import (
 )
 from simple_agent.application.events_to_messages import events_to_messages
 from simple_agent.application.llm import AssistantMessage, SystemMessage
-from simple_agent.application.llm_stub import says
+from simple_agent.application.llm_stub import StubLLM, says
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from tests.session_test_bed import CapturingLLM, SessionTestBed
 from tests.tool_calls import bash, cat, complete_task, subagent
@@ -194,4 +196,87 @@ async def test_a_call_that_never_started_stays_in_the_history(tmp_path, monkeypa
     rebuilt = events_to_messages(result.events.get_all_events(), AgentId("Agent"))
     assert render_messages(rebuilt.to_list()) == render_messages(
         [*live, AssistantMessage("Done")]
+    )
+
+
+class LLMPerModel:
+    def get(self, model_name: str | None = None, tools: list | None = None):
+        return StubLLM(["Done"], model=model_name or "default-model")
+
+    def get_available_models(self) -> list[str]:
+        return ["default-model", "big-model"]
+
+
+@pytest.mark.asyncio
+async def test_a_switched_model_survives_continuing_the_session(tmp_path):
+    result = await continue_after(tmp_path, "/model big-model")
+
+    responses = result.events.get_events(AssistantRespondedEvent)
+    assert responses[-1].model == "big-model"
+
+
+@pytest.mark.asyncio
+async def test_a_switched_agent_survives_continuing_the_session(tmp_path):
+    result = await continue_after(tmp_path, "/agent coding")
+
+    started = result.events.get_events(AgentStartedEvent)
+    assert started[-1].agent_name == "Coding"
+
+
+@pytest.mark.asyncio
+async def test_a_model_chosen_after_the_agent_survives_continuing_twice(tmp_path):
+    await continue_after(tmp_path, "/agent coding", "/model big-model")
+    result = await continue_session(tmp_path)
+
+    started = result.events.get_events(AgentStartedEvent)[-1]
+    assert (started.agent_name, started.model) == ("Coding", "big-model")
+
+
+@pytest.mark.asyncio
+async def test_a_subagent_keeps_its_switched_model_when_resumed(tmp_path):
+    event_store = FileEventStore(tmp_path)
+    event_store.persist(coding_subagent_started())
+    event_store.persist(ModelChangedEvent(CODING, "default-model", "big-model"))
+
+    result = await continue_session(tmp_path)
+
+    started = [
+        e for e in result.events.get_events(AgentStartedEvent) if e.agent_id == CODING
+    ]
+    assert started[-1].model == "big-model"
+
+
+@pytest.mark.asyncio
+async def test_a_choice_that_is_gone_falls_back_to_the_original(tmp_path):
+    agent = AgentId("Agent")
+    event_store = FileEventStore(tmp_path)
+    event_store.persist(UserPromptedEvent(agent, "Hello"))
+    event_store.persist(AgentChangedEvent(agent, "Agent", "Gone", AgentType("gone")))
+    event_store.persist(ModelChangedEvent(agent, "default-model", "gone-model"))
+
+    result = await continue_session(tmp_path)
+
+    started = result.events.get_events(AgentStartedEvent)[-1]
+    assert (started.agent_name, started.model) == ("Agent", "default-model")
+
+
+async def continue_after(tmp_path, *commands):
+    await (
+        SessionTestBed()
+        .with_llm_provider(LLMPerModel())
+        .with_event_store(FileEventStore(tmp_path))
+        .with_user_inputs("Hello", *commands, "\n")
+        .run()
+    )
+    return await continue_session(tmp_path)
+
+
+async def continue_session(tmp_path):
+    return await (
+        SessionTestBed()
+        .with_llm_provider(LLMPerModel())
+        .with_event_store(FileEventStore(tmp_path))
+        .continuing_session()
+        .with_user_inputs("Continue", "\n")
+        .run()
     )

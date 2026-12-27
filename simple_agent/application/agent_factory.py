@@ -1,6 +1,11 @@
 import asyncio
 
 from simple_agent.application.agent import Agent
+from simple_agent.application.agent_choice import (
+    ORIGINAL_CHOICE,
+    AgentChoice,
+    last_choice,
+)
 from simple_agent.application.agent_definition import AgentDefinition
 from simple_agent.application.agent_id import AgentId, AgentIdSuffixer
 from simple_agent.application.agent_library import AgentLibrary
@@ -118,13 +123,23 @@ class AgentFactory:
         events = self._event_store.load_events(agent_id)
         return events_to_messages(events, agent_id)
 
+    def choice_of(self, agent_id: AgentId) -> AgentChoice:
+        return last_choice(self._event_store.load_events(agent_id), agent_id)
+
     def create_agent_from_history(
         self, agent_id: AgentId, agent_type: AgentType
     ) -> Agent:
         definition = self._agent_library.read_agent_definition(agent_type)
         context = self.history_of(agent_id)
 
-        return self.create_agent(agent_id, definition, None, context, agent_type)
+        return self.create_agent(
+            agent_id,
+            definition,
+            None,
+            context,
+            agent_type,
+            choice=self.choice_of(agent_id),
+        )
 
     def create_agent(
         self,
@@ -135,9 +150,10 @@ class AgentFactory:
         agent_type: AgentType | None = None,
         inbox: Inbox | None = None,
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
+        choice: AgentChoice = ORIGINAL_CHOICE,
     ) -> Agent:
         inbox = inbox or self.create_inbox(agent_id, initial_message)
-        brain = self._build_brain(agent_id, definition, inbox)
+        brain = self._build_chosen_brain(agent_id, definition, inbox, choice)
         messages.seed_system_prompt(brain.system_prompt)
         if self._observation:
             self._observation.watch(agent_id, definition, inbox, self)
@@ -161,8 +177,28 @@ class AgentFactory:
         definition = self._agent_library.read_agent_definition(agent_type)
         return self._build_brain(agent_id, definition, inbox)
 
+    def _build_chosen_brain(
+        self,
+        agent_id: AgentId,
+        definition: AgentDefinition,
+        inbox: Inbox,
+        choice: AgentChoice,
+    ) -> Brain:
+        """An agent or model that is gone by now falls back to the original one."""
+        agent_type = choice.agent_type
+        if agent_type and agent_type.raw in self._agent_library.list_agent_types():
+            definition = self._agent_library.read_agent_definition(agent_type)
+        model = choice.model
+        if model not in self._llm_provider.get_available_models():
+            model = None
+        return self._build_brain(agent_id, definition, inbox, model)
+
     def _build_brain(
-        self, agent_id: AgentId, definition: AgentDefinition, inbox: Inbox
+        self,
+        agent_id: AgentId,
+        definition: AgentDefinition,
+        inbox: Inbox,
+        model: str | None = None,
     ) -> Brain:
         tool_context = ToolContext(definition.tool_keys(), agent_id, inbox)
         spawner = self.create_spawner(agent_id, inbox)
@@ -174,6 +210,6 @@ class AgentFactory:
         return Brain(
             name=definition.agent_name(),
             system_prompt=system_prompt,
-            llm=self._llm_provider.get(definition.model(), tools=tools.tools),
+            llm=self._llm_provider.get(model or definition.model(), tools=tools.tools),
             tools=tools,
         )

@@ -75,7 +75,7 @@ class Agent(SlashCommandVisitor):
             available_agents=available_agents,
         )
 
-    def update_brain(self, brain: Brain) -> None:
+    def update_brain(self, brain: Brain, agent_type: AgentType) -> None:
         old_name = self.brain.name
         old_model = self.brain.llm.model
         self.brain = brain
@@ -86,7 +86,12 @@ class Agent(SlashCommandVisitor):
                 ModelChangedEvent(self.agent_id, old_model, brain.llm.model)
             )
         self.event_bus.publish(
-            AgentChangedEvent(self.agent_id, old_name=old_name, new_name=brain.name)
+            AgentChangedEvent(
+                self.agent_id,
+                old_name=old_name,
+                new_name=brain.name,
+                new_type=agent_type,
+            )
         )
 
     def _tools_executor(self, brain: Brain) -> ToolsExecutor:
@@ -194,10 +199,11 @@ class Agent(SlashCommandVisitor):
             )
             return
         try:
+            agent_type = AgentType(command.agent_name)
             brain = self.brain_factory.build_brain(
-                self.agent_id, AgentType(command.agent_name), self.inbox
+                self.agent_id, agent_type, self.inbox
             )
-            self.update_brain(brain)
+            self.update_brain(brain, agent_type)
         except Exception as e:
             self.event_bus.publish(ErrorEvent(self.agent_id, str(e)))
 

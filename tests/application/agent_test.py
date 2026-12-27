@@ -2,6 +2,7 @@ import pytest
 
 from simple_agent.application.agent import Agent
 from simple_agent.application.agent_id import AgentId
+from simple_agent.application.agent_type import AgentType
 from simple_agent.application.brain import Brain
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.events import AgentChangedEvent, ModelChangedEvent
@@ -43,7 +44,7 @@ async def test_agent_runtime_switch_updates_brain_configuration():
         provider, "New Agent", "new system prompt", new_tools, "new-model"
     )
 
-    agent.update_brain(new_brain)
+    agent.update_brain(new_brain, AgentType("new"))
 
     assert agent.brain.name == "New Agent"
     assert agent.brain.llm.model == "new-model"
@@ -80,11 +81,16 @@ async def test_agent_runtime_switch_publishes_agent_changed_event():
         provider, "New Agent", "new system prompt", new_tools, "new-model"
     )
 
-    agent.update_brain(new_brain)
+    agent.update_brain(new_brain, AgentType("new"))
 
     actual = event_spy.get_events(AgentChangedEvent)
     assert actual == [
-        AgentChangedEvent(agent_id, old_name="Old Agent", new_name="New Agent")
+        AgentChangedEvent(
+            agent_id,
+            old_name="Old Agent",
+            new_name="New Agent",
+            new_type=AgentType("new"),
+        )
     ]
 
 
@@ -115,10 +121,15 @@ async def test_agent_runtime_switch_publishes_model_changed_before_agent_changed
         provider, "New Agent", "new system prompt", EmptyToolLibrary(), "new-model"
     )
 
-    agent.update_brain(new_brain)
+    agent.update_brain(new_brain, AgentType("new"))
 
     actual = event_spy.get_all_events()
     assert actual == [
         ModelChangedEvent(agent_id, old_model="default-model", new_model="new-model"),
-        AgentChangedEvent(agent_id, old_name="Old Agent", new_name="New Agent"),
+        AgentChangedEvent(
+            agent_id,
+            old_name="Old Agent",
+            new_name="New Agent",
+            new_type=AgentType("new"),
+        ),
     ]

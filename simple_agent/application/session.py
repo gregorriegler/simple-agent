@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from simple_agent.application.agent_choice import ORIGINAL_CHOICE, last_choice
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_library import AgentLibrary
@@ -96,8 +97,10 @@ class Session:
             )
             events = self._event_store.load_events(self._starting_agent_id)
             context = events_to_messages(events, self._starting_agent_id)
+            choice = last_choice(events, self._starting_agent_id)
         else:
             context = Messages()
+            choice = ORIGINAL_CHOICE
 
         if self._on_replay_complete:
             self._on_replay_complete()
@@ -113,6 +116,7 @@ class Session:
             context,
             agent_definition.agent_type,
             inbox=agent_inbox,
+            choice=choice,
         )
 
         for event in unfinished_subagents:

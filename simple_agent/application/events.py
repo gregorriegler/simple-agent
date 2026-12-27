@@ -124,3 +124,4 @@ class AgentChangedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_changed"
     old_name: str = ""
     new_name: str = ""
+    new_type: AgentType | None = None

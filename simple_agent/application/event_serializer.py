@@ -129,6 +129,7 @@ class EventSerializer:
                 "agent_id": agent_id_raw,
                 "old_name": event.old_name,
                 "new_name": event.new_name,
+                "new_type": event.new_type.raw if event.new_type else "",
             }
         elif isinstance(event, SessionInterruptedEvent):
             return {
@@ -235,6 +236,7 @@ class EventSerializer:
                 agent_id=agent_id,
                 old_name=data.get("old_name", ""),
                 new_name=data.get("new_name", ""),
+                new_type=AgentType(data["new_type"]) if data.get("new_type") else None,
             )
         elif event_type == "SessionInterruptedEvent":
             return SessionInterruptedEvent(agent_id=agent_id)

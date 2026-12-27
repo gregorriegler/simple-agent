@@ -4,6 +4,7 @@ from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.event_serializer import EventSerializer
 from simple_agent.application.events import (
+    AgentChangedEvent,
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
@@ -420,3 +421,10 @@ class TestAssistantThoughtEventSerialization:
             agent_id=AgentId("Agent"),
             thought="I should read the file first.",
         )
+
+    def test_roundtrip_agent_changed_event(self):
+        event = AgentChangedEvent(
+            AgentId("Agent"), "Agent", "Coding", AgentType("coding")
+        )
+
+        assert EventSerializer.from_dict(EventSerializer.to_dict(event)) == event
