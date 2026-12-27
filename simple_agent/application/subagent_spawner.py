@@ -40,7 +40,6 @@ class SubagentSpawner:
             agent_id,
             definition,
             self._agent_factory.history_of(agent_id),
-            agent_type,
             inbox=inbox,
             on_complete=OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
         )

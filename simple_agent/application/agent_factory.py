@@ -79,7 +79,7 @@ class AgentFactory:
 
     def create_new_agent(self, agent_id: AgentId, agent_type: AgentType) -> Agent:
         definition = self._agent_library.read_agent_definition(agent_type)
-        return self.create_agent(agent_id, definition, Messages(), agent_type)
+        return self.create_agent(agent_id, definition, Messages())
 
     def create_agent_from_history(
         self, agent_id: AgentId, agent_type: AgentType, on_complete: OnComplete
@@ -91,7 +91,6 @@ class AgentFactory:
             agent_id,
             definition,
             context,
-            agent_type,
             on_complete=on_complete,
             choice=self.choice_of(agent_id),
         )
@@ -101,7 +100,6 @@ class AgentFactory:
         agent_id: AgentId,
         definition: AgentDefinition,
         messages: Messages,
-        agent_type: AgentType,
         inbox: Inbox | None = None,
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
         choice: AgentChoice = ORIGINAL_CHOICE,
@@ -118,7 +116,7 @@ class AgentFactory:
             inbox=inbox,
             event_bus=self._event_bus,
             context=messages,
-            agent_type=agent_type,
+            agent_type=definition.agent_type,
             available_agents=self._agent_library.list_agent_types(),
             brain_factory=self,
             on_complete=on_complete,

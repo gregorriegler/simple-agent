@@ -21,7 +21,6 @@ class ObserverAgentFactory(Protocol):
         agent_id: AgentId,
         definition: AgentDefinition,
         messages: Messages,
-        agent_type: AgentType,
         inbox: Inbox | None = None,
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
     ) -> Agent: ...
@@ -50,27 +49,25 @@ class ObserverSpawner:
         observer_id = self._observed_agent_id.create_subagent_id(
             definition.agent_name(), self._suffixer
         )
-        return self._start(observer_id, definition, Messages(), AgentType(name))
+        return self._start(observer_id, definition, Messages())
 
     def create_from_history(self, agent_id: AgentId, agent_type: AgentType) -> Observer:
         definition = self._observer_library.read_observer_definition(agent_type.raw)
         self._suffixer.take(agent_id)
         context = self._agent_factory.history_of(agent_id)
-        return self._start(agent_id, definition, context, agent_type)
+        return self._start(agent_id, definition, context)
 
     def _start(
         self,
         observer_id: AgentId,
         definition: ObserverDefinition,
         context: Messages,
-        agent_type: AgentType,
     ) -> Observer:
         inbox = self._inboxes.assign(observer_id, ObserverInbox())
         agent = self._agent_factory.create_agent(
             observer_id,
             definition,
             context,
-            agent_type,
             inbox=inbox,
             on_complete=OnComplete.STOP_AND_WAIT,
         )
