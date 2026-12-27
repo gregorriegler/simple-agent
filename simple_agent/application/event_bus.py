@@ -20,17 +20,15 @@ class EventBus(Protocol):
 
 class SimpleEventBus(EventBus):
     def __init__(self):
-        self._handlers: dict[type[AgentEvent], list[EventHandler]] = {}
+        self._subscriptions: list[tuple[type[AgentEvent], EventHandler]] = []
 
     def subscribe(self, event_type: type[T], handler: EventHandler[T]) -> None:
-        if event_type not in self._handlers:
-            self._handlers[event_type] = []
-        self._handlers[event_type].append(handler)
+        self._subscriptions.append((event_type, handler))
 
     def unsubscribe(self, event_type: type[T], handler: EventHandler[T]) -> None:
-        self._handlers.get(event_type, []).remove(handler)
+        self._subscriptions.remove((event_type, handler))
 
     def publish(self, event: AgentEvent) -> None:
-        event_type = type(event)
-        for handler in list(self._handlers.get(event_type, [])):
-            handler.handle(event)
+        for event_type, handler in list(self._subscriptions):
+            if isinstance(event, event_type):
+                handler.handle(event)

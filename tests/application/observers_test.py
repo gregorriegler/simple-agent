@@ -158,12 +158,7 @@ async def test_a_finished_agent_is_no_longer_observed():
     await settle()
 
     assert len(factory.created) == 1
-    assert event_bus._handlers == {
-        CheckpointReachedEvent: [],
-        AgentFinishedEvent: [],
-        ConversationClearedEvent: [],
-        ToolCalledEvent: [],
-    }
+    assert event_bus._subscriptions == []
 
 
 async def test_observers_are_closed_when_the_session_is_cleared():
