@@ -4,7 +4,6 @@ from approvaltests import verify
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
-from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
@@ -19,11 +18,10 @@ from simple_agent.application.history_replayer import HistoryReplayer
 from simple_agent.application.tool_library import ToolCall
 from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.file_event_store import FileEventStore
-from simple_agent.infrastructure.subscribe_events import subscribe_events
+from simple_agent.infrastructure.subscribe_events import PostToApp
 from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 from simple_agent.tools.all_tools import TOOL_DECLARATIONS
-from tests.infrastructure.textual.conftest import FakeAgentStateCleanup, FakeEventLogger
 from tests.infrastructure.textual.test_utils import (
     dump_ascii_screen,
     dump_ui_state,
@@ -116,7 +114,6 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
         state_before = f"--- UI STATE FROM DIRECT EVENT REPLAY ---\n{dump_ascii_screen(app1)}\n{dump_ui_state(app1)}"
 
     # --- Part 2: Build UI using the real HistoryReplayer (continuation path) ---
-    event_bus = SimpleEventBus()
     app2 = TextualApp(
         user_input=None,
         root_agent_id=agent_id,
@@ -124,10 +121,9 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
         declarations=TOOL_DECLARATIONS,
         available_models=["stub-model"],
     )
-    subscribe_events(event_bus, FakeEventLogger(), FakeAgentStateCleanup(), app2)
 
     async with app2.run_test(size=(80, 24)) as pilot:
-        replayer = HistoryReplayer(event_bus, event_store)
+        replayer = HistoryReplayer(PostToApp(app2), event_store)
         await replayer.replay_all_agents_async(agent_id)
         for _ in range(3):
             await pilot.pause()
@@ -206,7 +202,6 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
         state_before = f"--- UI STATE FROM DIRECT EVENT REPLAY ---\n{dump_ascii_screen(app1)}\n{dump_ui_state(app1)}"
 
     # --- Part 2: Build UI using the real HistoryReplayer ---
-    event_bus = SimpleEventBus()
     app2 = TextualApp(
         user_input=None,
         root_agent_id=agent_id,
@@ -214,10 +209,9 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
         declarations=TOOL_DECLARATIONS,
         available_models=["stub-model"],
     )
-    subscribe_events(event_bus, FakeEventLogger(), FakeAgentStateCleanup(), app2)
 
     async with app2.run_test(size=(80, 24)) as pilot:
-        replayer = HistoryReplayer(event_bus, event_store)
+        replayer = HistoryReplayer(PostToApp(app2), event_store)
         await replayer.replay_all_agents_async(agent_id)
         for _ in range(3):
             await pilot.pause()
@@ -254,7 +248,6 @@ async def test_continuation_does_not_restore_a_tab_for_a_finished_subagent(tmp_p
     ]:
         event_store.persist(event)
 
-    event_bus = SimpleEventBus()
     app = TextualApp(
         user_input=None,
         root_agent_id=agent_id,
@@ -262,10 +255,9 @@ async def test_continuation_does_not_restore_a_tab_for_a_finished_subagent(tmp_p
         declarations=TOOL_DECLARATIONS,
         available_models=["stub-model"],
     )
-    subscribe_events(event_bus, FakeEventLogger(), FakeAgentStateCleanup(), app)
 
     async with app.run_test(size=(80, 24)) as pilot:
-        replayer = HistoryReplayer(event_bus, event_store)
+        replayer = HistoryReplayer(PostToApp(app), event_store)
         await replayer.replay_all_agents_async(agent_id)
         for _ in range(3):
             await pilot.pause()

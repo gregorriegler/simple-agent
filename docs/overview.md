@@ -24,6 +24,7 @@ The codebase follows a minimal **Ports and Adapters** (Hexagonal) architecture:
 
 - **Markdown-Driven Agents**: Agents are defined in `*.agent.md` files. These define the agent's persona, capabilities, and system prompt.
 - **Event-Driven UI**: The UI reacts to events (e.g., `AssistantSaidEvent`, `ToolCalledEvent`) emitted by the application layer, ensuring separation of concerns.
+- **Replaying history**: The event bus carries only what happens now. When a session is continued, `HistoryReplayer` hands the stored events straight to the display, so handlers that act on events never react to old ones.
 - **Subagents**: Agents can spawn subagents to handle specific tasks, promoting modularity.
 - **Transparency**: The system is designed to make tool calls and agent reasoning visible to the user.
 

@@ -8,9 +8,9 @@ from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.checkpoint_detector import CheckpointDetector
 from simple_agent.application.display_type import DisplayType
-from simple_agent.application.event_bus import EventBus
+from simple_agent.application.event_bus import EventBus, EventHandler
 from simple_agent.application.event_store import EventStore
-from simple_agent.application.events import SessionStartedEvent
+from simple_agent.application.events import AgentEvent, SessionStartedEvent
 from simple_agent.application.events_to_messages import (
     events_to_messages,
 )
@@ -44,6 +44,7 @@ class Session:
         llm_provider: LLMProvider,
         project_tree: ProjectTree,
         event_store: EventStore,
+        history_display: EventHandler[AgentEvent],
         agent_task_manager: AgentTaskManager,
         on_replay_complete: Callable[[], None] | None = None,
         observation: Observation | None = None,
@@ -56,6 +57,7 @@ class Session:
         self._llm_provider = llm_provider
         self._project_tree = project_tree
         self._event_store = event_store
+        self._history_display = history_display
         self._agent_task_manager = agent_task_manager
         self._on_replay_complete = on_replay_complete
         self._observation = observation
@@ -88,7 +90,7 @@ class Session:
 
         unfinished_subagents = []
         if args.continue_session:
-            history_replayer = HistoryReplayer(self._event_bus, self._event_store)
+            history_replayer = HistoryReplayer(self._history_display, self._event_store)
             unfinished_subagents = await history_replayer.replay_all_agents_async(
                 self._starting_agent_id
             )

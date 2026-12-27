@@ -142,7 +142,6 @@ class SessionTestBed:
         self._continue_session = False
         self._event_store: EventStore | None = None
         self._custom_event_subscriptions = []
-        self._live_event_subscriptions = []
         self._cancel_on = None
         self._cancel_tab = AgentId("Agent")
         self._quit_on = None
@@ -241,11 +240,6 @@ class SessionTestBed:
         self._custom_event_subscriptions.append((event_type, handler))
         return self
 
-    def on_live_event(self, event_type, handler) -> "SessionTestBed":
-        """Like on_event, but only for what happens now, not the replayed history."""
-        self._live_event_subscriptions.append((event_type, handler))
-        return self
-
     async def run(self) -> SessionTestResult:
         event_bus = SimpleEventBus()
         inboxes = ScriptedInboxes(
@@ -283,22 +277,10 @@ class SessionTestBed:
         for event_type, handler in self._custom_event_subscriptions:
             event_bus.subscribe(event_type, Call(handler))
 
-        def subscribe_persistence():
-            if not self._event_store:
-                return
+        if self._event_store:
             persist_events = PersistEvents(self._event_store)
             for event_type in PERSISTED_EVENTS:
                 event_bus.subscribe(event_type, persist_events)
-
-        key_presses = []
-
-        def after_replay():
-            """Keys are pressed on what happens now, not on the replayed history."""
-            subscribe_persistence()
-            for event_type, press in key_presses:
-                event_bus.subscribe(event_type, Call(press))
-            for event_type, handler in self._live_event_subscriptions:
-                event_bus.subscribe(event_type, Call(handler))
 
         agent_library = InMemoryAgentLibrary(
             agent=f"""---
@@ -334,6 +316,7 @@ name: Orchestrator
             or LLMProviderStub(self._llm, self._observer_llm),
             project_tree=DummyProjectTree(),
             event_store=event_store,
+            history_display=event_spy,
             agent_task_manager=agent_task_manager,
             observation=Observation(
                 event_bus,
@@ -343,7 +326,6 @@ name: Orchestrator
                 FileIntents(),
                 inboxes,
             ),
-            on_replay_complete=after_replay,
         )
 
         if self._cancel_on is not None:
@@ -357,7 +339,7 @@ name: Orchestrator
                 pressed = True
                 agent_task_manager.cancel_task(cancel_tab)
 
-            key_presses.append((self._cancel_on, press_escape_once))
+            event_bus.subscribe(self._cancel_on, Call(press_escape_once))
 
         if self._quit_on is not None:
             quit_tab = self._quit_tab
@@ -368,7 +350,7 @@ name: Orchestrator
                 inboxes.close()
                 agent_task_manager.cancel_all_tasks()
 
-            key_presses.append((self._quit_on, press_ctrl_c))
+            event_bus.subscribe(self._quit_on, Call(press_ctrl_c))
 
         agent_task_manager.start_task(
             root_agent_id,

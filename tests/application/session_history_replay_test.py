@@ -7,9 +7,14 @@ from simple_agent.application.events import (
     AgentStartedEvent,
     AssistantRespondedEvent,
     AssistantSaidEvent,
+    CheckpointReachedEvent,
     SessionClearedEvent,
+    ToolCalledEvent,
+    ToolResultEvent,
     UserPromptedEvent,
 )
+from simple_agent.application.tool_library import ToolCall
+from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from tests.session_test_bed import SessionTestBed
 
@@ -200,22 +205,16 @@ async def test_continuing_finished_session_replays_agent_started_before_messages
     )
     event_store.persist(AgentFinishedEvent(agent_id=agent_id))
 
-    events_in_order = []
-
-    def capture_event(event):
-        events_in_order.append(type(event).__name__)
-
-    await (
+    result = await (
         SessionTestBed()
         .with_event_store(event_store)
         .with_llm_responses(["Done"])
         .continuing_session()
         .with_user_inputs("continue")
-        .on_event(AgentStartedEvent, capture_event)
-        .on_event(UserPromptedEvent, capture_event)
-        .on_event(AssistantSaidEvent, capture_event)
         .run()
     )
+
+    events_in_order = [type(event).__name__ for event in result.events.get_all_events()]
 
     agent_started_idx = events_in_order.index("AgentStartedEvent")
     user_prompted_idx = events_in_order.index("UserPromptedEvent")
@@ -254,3 +253,23 @@ async def test_legacy_log_does_not_replay_what_was_cleared(tmp_path):
     result.assert_event_occured(
         UserPromptedEvent(agent_id=agent_id, input_text="Forgotten"), times=0
     )
+
+
+@pytest.mark.asyncio
+async def test_replaying_an_old_file_change_does_not_reach_a_new_checkpoint():
+    agent_id = AgentId("Agent")
+
+    result = await (
+        SessionTestBed()
+        .with_events(
+            UserPromptedEvent(agent_id, "Create a file"),
+            ToolCalledEvent(agent_id, "call-1", ToolCall("create-file")),
+            ToolResultEvent(agent_id, "call-1", SingleToolResult("Created")),
+        )
+        .with_llm_responses(["Done"])
+        .continuing_session()
+        .with_user_inputs("Continue")
+        .run()
+    )
+
+    result.events.assert_never_occured(CheckpointReachedEvent)

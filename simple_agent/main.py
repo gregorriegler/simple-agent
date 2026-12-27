@@ -31,6 +31,7 @@ from simple_agent.infrastructure.non_interactive_inboxes import NonInteractiveIn
 from simple_agent.infrastructure.observer_library import create_observer_library
 from simple_agent.infrastructure.project_tree import FileSystemProjectTree
 from simple_agent.infrastructure.subscribe_events import (
+    PostToApp,
     subscribe_events,
     subscribe_persistence,
 )
@@ -124,10 +125,14 @@ async def _run_main(
     starting_agent_id = agent_library.starting_agent_id().with_root(session_storage)
     agent_task_manager = AgentTaskManager()
 
-    def on_replay_complete() -> None:
-        textual_app.end_replay()
-        subscribe_persistence(event_bus, event_store, session_storage)
-
+    textual_app = TextualApp(
+        inboxes,
+        starting_agent_id,
+        agent_task_manager=agent_task_manager,
+        available_models=llm_provider.get_available_models(),
+        available_agents=agent_library.list_agent_types(),
+        declarations=TOOL_DECLARATIONS,
+    )
     session = Session(
         starting_agent_id,
         event_bus=event_bus,
@@ -137,8 +142,9 @@ async def _run_main(
         llm_provider=llm_provider,
         project_tree=project_tree,
         event_store=event_store,
+        history_display=PostToApp(textual_app),
         agent_task_manager=agent_task_manager,
-        on_replay_complete=on_replay_complete,
+        on_replay_complete=textual_app.end_replay,
         observation=Observation(
             event_bus,
             create_observer_library(user_config),
@@ -148,15 +154,8 @@ async def _run_main(
             inboxes,
         ),
     )
-    textual_app = TextualApp(
-        inboxes,
-        starting_agent_id,
-        agent_task_manager=agent_task_manager,
-        available_models=llm_provider.get_available_models(),
-        available_agents=agent_library.list_agent_types(),
-        declarations=TOOL_DECLARATIONS,
-    )
     subscribe_events(event_bus, event_logger, agent_state_cleanup, textual_app)
+    subscribe_persistence(event_bus, event_store, session_storage)
     if event_subscriber:
         event_subscriber(event_bus, textual_app)
 

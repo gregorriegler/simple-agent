@@ -50,23 +50,17 @@ async def test_continuing_session_replays_finished_subagent_start_event(tmp_path
     )
     event_store.persist(AgentFinishedEvent(agent_id=subagent_id))
 
-    captured_events = []
-
-    def capture_event(event):
-        captured_events.append(event)
-
-    await (
+    result = await (
         SessionTestBed()
         .with_event_store(event_store)
         .with_llm_responses(["Final response"])
         .continuing_session()
         .with_user_inputs("Finish")
-        .on_event(AgentStartedEvent, capture_event)
         .run()
     )
 
     started_agent_ids = [
-        e.agent_id for e in captured_events if isinstance(e, AgentStartedEvent)
+        e.agent_id for e in result.events.get_events(AgentStartedEvent)
     ]
     assert parent_id in started_agent_ids
     assert subagent_id in started_agent_ids, (

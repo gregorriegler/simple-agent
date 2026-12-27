@@ -148,7 +148,6 @@ def subscribe_persistence(
     event_store: EventStore,
     session: SessionStorage | None = None,
 ):
-    """Subscribe event persistence. Call this AFTER replay to avoid re-persisting replayed events."""
     persist_events = PersistEvents(event_store)
     for event_type in PERSISTED_EVENTS:
         event_bus.subscribe(event_type, persist_events)

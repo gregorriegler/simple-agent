@@ -1,9 +1,10 @@
 import asyncio
 
 from simple_agent.application.agent_id import AgentId
-from simple_agent.application.event_bus import EventBus
+from simple_agent.application.event_bus import EventHandler
 from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import (
+    AgentEvent,
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
@@ -15,8 +16,8 @@ from simple_agent.application.events import (
 
 
 class HistoryReplayer:
-    def __init__(self, event_bus: EventBus, event_store: EventStore):
-        self._event_bus = event_bus
+    def __init__(self, display: EventHandler[AgentEvent], event_store: EventStore):
+        self._display = display
         self._event_store = event_store
 
     async def replay_all_agents_async(
@@ -46,10 +47,10 @@ class HistoryReplayer:
             if not has_granular and isinstance(event, ToolResultEvent):
                 continue
 
-            self._event_bus.publish(event)
+            self._display.handle(event)
 
             if not has_granular and isinstance(event, AssistantRespondedEvent):
-                self._event_bus.publish(
+                self._display.handle(
                     AssistantSaidEvent(agent_id=event.agent_id, message=event.response)
                 )
 

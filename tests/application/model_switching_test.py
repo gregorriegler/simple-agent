@@ -13,6 +13,7 @@ from simple_agent.application.llm import (
     UserMessage,
 )
 from simple_agent.application.session import Session
+from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.inboxes_stub import ScriptedInboxes
 from tests.test_helpers import DummyProjectTree, create_session_args
@@ -81,6 +82,7 @@ name: Agent
         project_tree=DummyProjectTree(),
         agent_task_manager=AgentTaskManager(),
         event_store=NoOpEventStore(),
+        history_display=EventSpy(),
     )
 
     # Run

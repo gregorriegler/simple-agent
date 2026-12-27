@@ -113,6 +113,7 @@ model: new-model
         llm_provider=llm_provider,
         project_tree=DummyProjectTree(),
         event_store=NoOpEventStore(),
+        history_display=EventSpy(),
         agent_task_manager=AgentTaskManager(),
     )
 
