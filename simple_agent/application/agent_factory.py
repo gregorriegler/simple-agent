@@ -116,7 +116,7 @@ class AgentFactory:
         agent_id: AgentId,
         definition: AgentDefinition,
         messages: Messages,
-        agent_type: AgentType | None = None,
+        agent_type: AgentType,
         inbox: Inbox | None = None,
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
         choice: AgentChoice = ORIGINAL_CHOICE,

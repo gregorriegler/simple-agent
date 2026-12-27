@@ -54,9 +54,9 @@ class Agent(SlashCommandVisitor):
         inbox: Inbox,
         event_bus: EventBus,
         context: Messages,
-        agent_type: AgentType | None = None,
-        available_agents: list[str] | None = None,
-        brain_factory: BrainFactory | None = None,
+        agent_type: AgentType,
+        available_agents: list[str],
+        brain_factory: BrainFactory,
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
     ):
         self.agent_id = agent_id
@@ -198,11 +198,6 @@ class Agent(SlashCommandVisitor):
             self.event_bus.publish(ErrorEvent(self.agent_id, str(e)))
 
     async def visit_agent_command(self, command: AgentCommand) -> None:
-        if self.brain_factory is None:
-            self.event_bus.publish(
-                ErrorEvent(self.agent_id, "Agent switching is not available")
-            )
-            return
         try:
             agent_type = AgentType(command.agent_name)
             brain = self.brain_factory.build_brain(
