@@ -5,7 +5,10 @@ from simple_agent.application.agent_id import AgentId, AgentIdSuffixer
 from simple_agent.application.events import (
     AgentChangedEvent,
     AgentStartedEvent,
+    AssistantRespondedEvent,
     AssistantSaidEvent,
+    ConversationClearedEvent,
+    ModelChangedEvent,
     SessionStartedEvent,
     ToolCalledEvent,
     ToolResultEvent,
@@ -328,6 +331,45 @@ async def test_agent_changed_event_updates_tab_title(textual_harness):
         await pilot.pause()
 
         assert _title(app, agent_id) == "Developer [test-model]"
+
+
+@pytest.mark.asyncio
+async def test_title_follows_model_and_token_usage(textual_harness):
+    event_bus, _, _, app = textual_harness
+    agent_id = AgentId("Agent")
+    titles = []
+
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        for event in [
+            AgentStartedEvent(agent_id, "MyAgent", "small"),
+            AssistantRespondedEvent(agent_id, model="small", token_usage_display="3%"),
+            ModelChangedEvent(agent_id, "small", "large"),
+            ConversationClearedEvent(agent_id),
+        ]:
+            event_bus.publish(event)
+            await pilot.pause()
+            titles.append(_title(app, agent_id))
+
+    assert titles == [
+        "MyAgent [small]",
+        "MyAgent [small: 3%]",
+        "MyAgent [large: 3%]",
+        "MyAgent [large]",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_a_subagent_starts_with_no_tokens_used(textual_harness):
+    event_bus, _, _, app = textual_harness
+    sub_id = AgentId("Agent/Coding")
+
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        event_bus.publish(AgentStartedEvent(sub_id, "Coding", "small"))
+        await pilot.pause()
+
+        assert _title(app, sub_id) == "Coding [small: 0.0%]"
 
 
 def _title(app, agent_id: AgentId) -> str:
