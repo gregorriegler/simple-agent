@@ -8,12 +8,12 @@ from simple_agent.application.tool_library_factory import (
     ToolContext,
     ToolLibraryFactory,
 )
-from simple_agent.application.tool_results import SingleToolResult
 from simple_agent.infrastructure.agent_library import BuiltinAgentLibrary
 from simple_agent.infrastructure.file_intents import FileIntents
 from simple_agent.infrastructure.file_todos import FileTodos
 from simple_agent.tools import AllTools
 from simple_agent.tools.all_tools import AllToolsFactory
+from tests.no_subagents import no_subagents
 from tests.test_helpers import DummyProjectTree
 
 
@@ -64,17 +64,9 @@ class ToolLibraryStub(AllTools):
             actual_spawner = agent_factory.create_spawner(agent_id)
             actual_agent_types = AgentTypes(agent_library.list_agent_types())
 
-        if actual_spawner is None:
-
-            async def fallback_spawner(agent_type, task_description):
-                return SingleToolResult(message="")
-
-            actual_spawner = fallback_spawner
-
-        assert actual_spawner is not None
         super().__init__(
             tool_context=actual_tool_context,
-            spawner=actual_spawner,
+            spawner=actual_spawner or no_subagents,
             agent_types=actual_agent_types,
             intents=FileIntents(),
             todos=FileTodos(),

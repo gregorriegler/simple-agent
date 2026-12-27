@@ -1,5 +1,3 @@
-import asyncio
-
 from simple_agent.application.agent import Agent
 from simple_agent.application.agent_choice import (
     ORIGINAL_CHOICE,
@@ -24,12 +22,12 @@ from simple_agent.application.llm import LLMProvider, Messages
 from simple_agent.application.observation import Observation
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.project_tree import ProjectTree
+from simple_agent.application.running_subagent import RunningSubagent
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.tool_library_factory import (
     ToolContext,
     ToolLibraryFactory,
 )
-from simple_agent.application.tool_results import SingleToolResult
 
 
 class AgentFactory:
@@ -69,54 +67,28 @@ class AgentFactory:
         return inbox
 
     def create_spawner(self, parent_agent_id: AgentId) -> SubagentSpawner:
-        async def delegate(agent_type, task_description, background=False):
-            inbox, task = self._spawn(
-                parent_agent_id,
-                agent_type,
-                task_description,
-                OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
+        def spawn(
+            agent_type: AgentType, task_description: str, background: bool = False
+        ) -> RunningSubagent:
+            definition = self._agent_library.read_agent_definition(agent_type)
+            agent_id = parent_agent_id.create_subagent_id(
+                definition.agent_name(), self._agent_suffixer
             )
-            if background:
-                return SingleToolResult("Subagent started")
-            try:
-                return await asyncio.shield(task)
-            except asyncio.CancelledError:
-                await self._end(task, inbox)
-                raise
+            context = self.history_of(agent_id)
+            inbox = self.create_inbox(agent_id, task_description)
+            subagent = self.create_agent(
+                agent_id,
+                definition,
+                None,
+                context,
+                agent_type,
+                inbox=inbox,
+                on_complete=OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
+            )
+            task = self._agent_task_manager.start_task(agent_id, subagent.start())
+            return RunningSubagent(task, inbox)
 
-        return delegate
-
-    def _spawn(
-        self,
-        parent_agent_id: AgentId,
-        agent_type: AgentType,
-        task_description: str,
-        on_complete: OnComplete,
-    ) -> tuple[Inbox, asyncio.Task]:
-        definition = self._agent_library.read_agent_definition(agent_type)
-        agent_id = parent_agent_id.create_subagent_id(
-            definition.agent_name(), self._agent_suffixer
-        )
-        context = self.history_of(agent_id)
-        inbox = self.create_inbox(agent_id, task_description)
-        subagent = self.create_agent(
-            agent_id,
-            definition,
-            None,
-            context,
-            agent_type,
-            inbox=inbox,
-            on_complete=on_complete,
-        )
-        task = self._agent_task_manager.start_task(agent_id, subagent.start())
-        return inbox, task
-
-    @staticmethod
-    async def _end(task: asyncio.Task, inbox: Inbox) -> None:
-        """The parent was interrupted: its subagent stops and is not asked for more."""
-        inbox.close()
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        return spawn
 
     def history_of(self, agent_id: AgentId) -> Messages:
         events = self._event_store.load_events(agent_id)

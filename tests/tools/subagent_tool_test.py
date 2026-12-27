@@ -10,8 +10,13 @@ class SpawnSpy:
     def __init__(self):
         self.calls = []
 
-    async def __call__(self, agent_type, task_description, background):
+    def __call__(self, agent_type, task_description, background):
         self.calls.append((agent_type.raw, task_description, background))
+        return FinishedSubagent()
+
+
+class FinishedSubagent:
+    async def result(self):
         return SingleToolResult("spawned")
 
 

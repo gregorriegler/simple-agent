@@ -56,7 +56,7 @@ async def test_background_subagent_reports_its_summary_to_the_parent_inbox():
     parent_inbox = factory.create_inbox(AgentId("Agent"))
     spawn = factory.create_spawner(AgentId("Agent"))
 
-    await spawn(AgentType("coding"), "do the sub task", True)
+    spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.gather(*_other_tasks())
 
     assert parent_inbox.drain() == ["Subagent Agent/Coding completed: sub done"]
@@ -67,7 +67,7 @@ async def test_background_subagent_that_fails_reports_the_failure():
     parent_inbox = factory.create_inbox(AgentId("Agent"))
     spawn = factory.create_spawner(AgentId("Agent"))
 
-    await spawn(AgentType("coding"), "do the sub task", True)
+    spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.gather(*_other_tasks())
 
     assert parent_inbox.drain() == ["Subagent Agent/Coding failed: boom"]
@@ -161,7 +161,7 @@ async def test_background_subagent_that_ends_with_text_does_not_take_the_parents
     subagent_waits = asyncio.Event()
     event_bus.subscribe(UserPromptRequestedEvent, Call(lambda _: subagent_waits.set()))
 
-    await spawn(AgentType("coding"), "do the sub task", True)
+    spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.wait_for(subagent_waits.wait(), timeout=2)
     inboxes.submit_input(AgentId("Agent"), "for the parent")
 

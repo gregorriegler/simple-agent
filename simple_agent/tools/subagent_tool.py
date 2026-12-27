@@ -1,7 +1,14 @@
+import asyncio
+
 from simple_agent.application.agent_types import AgentTypes
+from simple_agent.application.running_subagent import RunningSubagent
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.tool_library import ToolArgument, ToolArguments
-from simple_agent.application.tool_results import SingleToolResult, ToolResultStatus
+from simple_agent.application.tool_results import (
+    SingleToolResult,
+    ToolResult,
+    ToolResultStatus,
+)
 
 from ..application.agent_type import AgentType
 from .base_tool import BaseTool
@@ -78,8 +85,13 @@ class SubagentTool(BaseTool):
             )
 
         try:
-            result = await self._spawn_subagent(
+            subagent = self._spawn_subagent(
                 AgentType(agent_type_str), task_description, background
+            )
+            result = (
+                SingleToolResult("Subagent started")
+                if background
+                else await self._wait_for(subagent)
             )
             status = (
                 ToolResultStatus.SUCCESS if result.success else ToolResultStatus.FAILURE
@@ -94,3 +106,11 @@ class SubagentTool(BaseTool):
             return SingleToolResult(
                 f"STDERR: subagent error: {str(e)}", status=ToolResultStatus.FAILURE
             )
+
+    @staticmethod
+    async def _wait_for(subagent: RunningSubagent) -> ToolResult:
+        try:
+            return await subagent.result()
+        except asyncio.CancelledError:
+            await subagent.end()
+            raise
