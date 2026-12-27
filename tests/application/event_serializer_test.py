@@ -17,7 +17,7 @@ from simple_agent.application.events import (
 )
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.tool_library import ToolCall
-from simple_agent.application.tool_results import SingleToolResult
+from simple_agent.application.tool_results import SingleToolResult, ToolResultStatus
 
 
 class TestEventSerializer:
@@ -311,6 +311,19 @@ class TestEventSerializer:
             deserialized = EventSerializer.from_dict(serialized)
             re_serialized = EventSerializer.to_dict(deserialized)
             assert serialized == re_serialized
+
+    def test_a_cancelled_tool_result_stays_cancelled(self):
+        event = ToolResultEvent(
+            agent_id=AgentId("Agent"),
+            call_id="call-1",
+            result=SingleToolResult(status=ToolResultStatus.CANCELLED),
+        )
+
+        result = EventSerializer.from_dict(EventSerializer.to_dict(event))
+
+        assert isinstance(result, ToolResultEvent)
+        assert result.result is not None
+        assert result.result.cancelled
 
     def test_deserialize_with_null_agent_id(self):
         data = {
