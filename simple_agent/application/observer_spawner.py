@@ -47,17 +47,16 @@ class ObserverSpawner:
 
     def __call__(self, name: str) -> Observer:
         definition = self._observer_library.read_observer_definition(name)
-        observer_id = self._claim_observer_id(definition.agent_name())
+        observer_id = self._observed_agent_id.create_subagent_id(
+            definition.agent_name(), self._suffixer
+        )
         return self._start(observer_id, definition, Messages(), AgentType(name))
 
     def create_from_history(self, agent_id: AgentId, agent_type: AgentType) -> Observer:
         definition = self._observer_library.read_observer_definition(agent_type.raw)
-        self._claim_observer_id(definition.agent_name())
+        self._suffixer.take(agent_id)
         context = self._agent_factory.history_of(agent_id)
         return self._start(agent_id, definition, context, agent_type)
-
-    def _claim_observer_id(self, agent_name: str) -> AgentId:
-        return self._observed_agent_id.create_subagent_id(agent_name, self._suffixer)
 
     def _start(
         self,
