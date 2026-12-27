@@ -126,7 +126,7 @@ class Session:
             if self._resumed_as_observer(event.agent_id, event.agent_type):
                 continue
             subagent = agent_factory.create_agent_from_history(
-                event.agent_id, event.agent_type
+                event.agent_id, event.agent_type, event.on_complete
             )
             self._agent_task_manager.start_task(event.agent_id, subagent.start())
 

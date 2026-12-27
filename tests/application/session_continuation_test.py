@@ -180,6 +180,37 @@ async def test_escape_interrupts_a_resumed_subagent(tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_a_resumed_background_subagent_reports_to_its_parent(tmp_path):
+    event_store = FileEventStore(tmp_path)
+    await (
+        SessionTestBed()
+        .with_event_store(event_store)
+        .with_llm_responses(
+            [
+                subagent("coding", "read hello", background=True),
+                "Parent carries on",
+                cat("hello.txt"),
+            ]
+        )
+        .quitting_when(ToolCalledEvent, on_tab="Agent/Coding")
+        .run()
+    )
+
+    result = await (
+        SessionTestBed()
+        .with_event_store(event_store)
+        .continuing_session()
+        .with_llm_responses([bash("sleep 0.3"), complete_task("sub done")])
+        .typing_to("Agent/Coding", "Carry on", "")
+        .run()
+    )
+
+    result.assert_event_occured(
+        UserPromptedEvent(AgentId("Agent"), "Subagent Agent/Coding completed: sub done")
+    )
+
+
+@pytest.mark.asyncio
 async def test_a_call_that_never_started_stays_in_the_history(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     llm = CapturingLLM()
