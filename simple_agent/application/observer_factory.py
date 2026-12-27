@@ -67,7 +67,7 @@ class ObserverFactory:
         agent_type: AgentType,
     ) -> Observer:
         inbox = self._inboxes.assign(observer_id, ObserverInbox())
-        observer = self._agent_factory.create_agent(
+        agent = self._agent_factory.create_agent(
             observer_id,
             definition,
             context,
@@ -75,5 +75,5 @@ class ObserverFactory:
             inbox=inbox,
             on_complete=OnComplete.STOP_AND_WAIT,
         )
-        self._agent_task_manager.start_task(observer_id, observer.start())
+        self._agent_task_manager.start_task(observer_id, agent.start())
         return Observer(observer_id, inbox)
