@@ -225,10 +225,9 @@ class Agent(SlashCommandVisitor):
                     self.event_bus.publish(
                         AssistantThoughtEvent(self.agent_id, response.thought)
                     )
-                turn = self.brain.tools.resolve_tool_calls(
-                    response.tool_calls, response.answer
+                invocations = self.tools_executor.identify(
+                    self.brain.tools.resolve_tool_calls(response.tool_calls)
                 )
-                invocations = self.tools_executor.identify(turn.invocations)
                 tool_calls = {
                     call_id: invocation.call
                     for call_id, invocation in invocations.items()

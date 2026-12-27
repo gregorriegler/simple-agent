@@ -3,8 +3,8 @@ from simple_agent.application.intent import Intents
 from simple_agent.application.subagent_spawner import SubagentSpawner
 from simple_agent.application.todos import Todos
 from simple_agent.application.tool_library import (
-    AssistantTurn,
     Tool,
+    ToolCall,
     ToolDeclaration,
     ToolInvocation,
     ToolLibrary,
@@ -102,14 +102,9 @@ class AllTools(ToolLibrary):
                     tools.append(tool)
         return tools
 
-    def resolve_tool_calls(self, tool_calls, message) -> AssistantTurn:
+    def resolve_tool_calls(self, tool_calls: list[ToolCall]) -> list[ToolInvocation]:
         """Pair each bound call with the tool that runs it."""
-        return AssistantTurn(
-            message=message,
-            invocations=[
-                ToolInvocation(call, self.tool_dict[call.name]) for call in tool_calls
-            ],
-        )
+        return [ToolInvocation(call, self.tool_dict[call.name]) for call in tool_calls]
 
     async def execute_tool_call(self, invocation):
         return await invocation.execute()

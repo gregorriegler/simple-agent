@@ -182,8 +182,8 @@ def all_scrubbers():
 
 
 async def execute_call(library, call: ToolCall):
-    turn = library.resolve_tool_calls([call], "")
-    return await library.execute_tool_call(turn.invocations[0])
+    [invocation] = library.resolve_tool_calls([call])
+    return await library.execute_tool_call(invocation)
 
 
 async def verify_tool(library, call: ToolCall):

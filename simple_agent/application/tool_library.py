@@ -49,16 +49,6 @@ class ToolInvocation:
         return await self.tool.execute(self.call)
 
 
-@dataclass
-class AssistantTurn:
-    message: str
-    invocations: list[ToolInvocation]
-
-    def __iter__(self):
-        yield self.message
-        yield self.invocations
-
-
 _JSON_TYPES = {
     "string": "string",
     "str": "string",
@@ -232,7 +222,7 @@ class ToolLibrary(Protocol):
     tools: list[Tool]
 
     def resolve_tool_calls(
-        self, tool_calls: list[ToolCall], message: str
-    ) -> AssistantTurn: ...
+        self, tool_calls: list[ToolCall]
+    ) -> list[ToolInvocation]: ...
 
     async def execute_tool_call(self, invocation: ToolInvocation) -> ToolResult: ...
