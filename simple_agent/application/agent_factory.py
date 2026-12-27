@@ -71,24 +71,13 @@ class AgentFactory:
     def create_spawner(
         self, parent_agent_id: AgentId, parent_inbox: Inbox
     ) -> SubagentSpawner:
-        async def spawn(agent_type, task_description, background=False):
-            definition = self._agent_library.read_agent_definition(agent_type)
-            agent_id = parent_agent_id.create_subagent_id(
-                definition.agent_name(), self._agent_suffixer
-            )
-            context = self.history_of(agent_id)
-            inbox = self.create_inbox(agent_id, task_description)
-
-            subagent = self.create_agent(
-                agent_id,
-                definition,
-                None,
-                context,
+        async def delegate(agent_type, task_description, background=False):
+            agent_id, inbox, task = self._spawn(
+                parent_agent_id,
                 agent_type,
-                inbox=inbox,
-                on_complete=OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
+                task_description,
+                OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
             )
-            task = self._agent_task_manager.start_task(agent_id, subagent.start())
             if background:
                 task.add_done_callback(
                     lambda done: self._report_completion(parent_inbox, agent_id, done)
@@ -100,7 +89,32 @@ class AgentFactory:
                 await self._end(task, inbox)
                 raise
 
-        return spawn
+        return delegate
+
+    def _spawn(
+        self,
+        parent_agent_id: AgentId,
+        agent_type: AgentType,
+        task_description: str,
+        on_complete: OnComplete,
+    ) -> tuple[AgentId, Inbox, asyncio.Task]:
+        definition = self._agent_library.read_agent_definition(agent_type)
+        agent_id = parent_agent_id.create_subagent_id(
+            definition.agent_name(), self._agent_suffixer
+        )
+        context = self.history_of(agent_id)
+        inbox = self.create_inbox(agent_id, task_description)
+        subagent = self.create_agent(
+            agent_id,
+            definition,
+            None,
+            context,
+            agent_type,
+            inbox=inbox,
+            on_complete=on_complete,
+        )
+        task = self._agent_task_manager.start_task(agent_id, subagent.start())
+        return agent_id, inbox, task
 
     @staticmethod
     async def _end(task: asyncio.Task, inbox: Inbox) -> None:
