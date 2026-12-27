@@ -2,12 +2,17 @@ from unittest.mock import patch
 
 import pytest
 
+from simple_agent.application.agent_type import AgentType
+from simple_agent.application.events import AgentStartedEvent
+from simple_agent.application.llm_stub import StubLLMProvider
 from simple_agent.application.session import SessionArgs
+from simple_agent.infrastructure.file_event_store import FileEventStore
+from simple_agent.infrastructure.file_session_storage import FileSessionStorage
 from simple_agent.infrastructure.user_configuration import (
     ConfigurationError,
     UserConfiguration,
 )
-from simple_agent.main import main, parse_args, print_system_prompt_command
+from simple_agent.main import main, main_async, parse_args, print_system_prompt_command
 
 
 def test_parse_args_returns_joined_message():
@@ -43,3 +48,21 @@ def test_main_handles_configuration_error_gracefully(capsys):
         assert excinfo.value.code == 1
         captured = capsys.readouterr()
         assert "Configuration error: Missing API key" in captured.err
+
+
+@pytest.mark.asyncio
+async def test_main_starts_the_agent_chosen_on_the_command_line(monkeypatch, tmp_path):
+    (tmp_path / ".simple-agent.toml").write_text("")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "sys.argv", ["main.py", "--non-interactive", "--agent", "code-review", "Hi"]
+    )
+
+    await main_async(llm_provider=StubLLMProvider())
+
+    sessions = tmp_path / ".simple-agent" / "sessions"
+    storage = FileSessionStorage.create(sessions, True, cwd=tmp_path)
+    events = FileEventStore(storage).load_all_events()
+    started = next(e for e in events if isinstance(e, AgentStartedEvent))
+    assert started.agent_type == AgentType("code-review")
