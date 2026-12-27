@@ -1,3 +1,4 @@
+from simple_agent.application.agent_choice import standing_switches
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import (
@@ -116,13 +117,17 @@ class PersistEvents:
 
 
 class RotateSession:
-    def __init__(self, session: SessionStorage):
+    def __init__(self, session: SessionStorage, event_store: EventStore):
         self._session = session
+        self._event_store = event_store
 
     def handle(self, event: ConversationClearedEvent) -> None:
-        if event.agent_id and event.agent_id.has_parent():
+        if event.agent_id is None or event.agent_id.has_parent():
             return
+        events = self._event_store.load_events(event.agent_id)
         self._session.rotate()
+        for switch in standing_switches(events, event.agent_id):
+            self._event_store.persist(switch)
 
 
 def subscribe_events(
@@ -158,5 +163,8 @@ def subscribe_persistence(
 
     if session is not None:
         # Once the main agent is cleared it continues as a fresh session, so
-        # nothing before the clear is replayed or resumed.
-        event_bus.subscribe(ConversationClearedEvent, RotateSession(session))
+        # nothing before the clear is replayed or resumed. Only the agent and
+        # model it was switched to carry over.
+        event_bus.subscribe(
+            ConversationClearedEvent, RotateSession(session, event_store)
+        )

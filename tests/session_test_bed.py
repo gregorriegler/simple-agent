@@ -31,12 +31,11 @@ from simple_agent.application.llm_stub import StubLLM, StubResponse, create_llm_
 from simple_agent.application.observation import Observation
 from simple_agent.application.observer_definition import ObserverDefinition
 from simple_agent.application.session import Session
+from simple_agent.application.session_storage import SessionStorage
 from simple_agent.infrastructure.claude.claude_client import ClaudeClientError
+from simple_agent.infrastructure.file_event_store import FileEventStore
 from simple_agent.infrastructure.file_intents import FileIntents
-from simple_agent.infrastructure.subscribe_events import (
-    PERSISTED_EVENTS,
-    PersistEvents,
-)
+from simple_agent.infrastructure.subscribe_events import subscribe_persistence
 from tests.event_handlers import Call
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
@@ -141,6 +140,7 @@ class SessionTestBed:
         self._ctrl_c_hits = None
         self._continue_session = False
         self._event_store: EventStore | None = None
+        self._session_storage: SessionStorage | None = None
         self._custom_event_subscriptions = []
         self._cancel_on = None
         self._cancel_tab = AgentId("Agent")
@@ -199,6 +199,11 @@ class SessionTestBed:
     def with_event_store(self, event_store: EventStore) -> "SessionTestBed":
         self._event_store = event_store
         return self
+
+    def stored_in(self, session_storage: SessionStorage) -> "SessionTestBed":
+        """Persist to session files, where clearing starts a new one."""
+        self._session_storage = session_storage
+        return self.with_event_store(FileEventStore(session_storage))
 
     def with_events(self, *events: AgentEvent) -> "SessionTestBed":
         self._event_store = InMemoryEventStore(*events)
@@ -278,9 +283,7 @@ class SessionTestBed:
             event_bus.subscribe(event_type, Call(handler))
 
         if self._event_store:
-            persist_events = PersistEvents(self._event_store)
-            for event_type in PERSISTED_EVENTS:
-                event_bus.subscribe(event_type, persist_events)
+            subscribe_persistence(event_bus, self._event_store, self._session_storage)
 
         agent_library = InMemoryAgentLibrary(
             agent=f"""---

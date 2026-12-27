@@ -23,11 +23,26 @@ ORIGINAL_CHOICE = AgentChoice()
 
 def last_choice(events: Sequence[AgentEvent], agent_id: AgentId) -> AgentChoice:
     choice = ORIGINAL_CHOICE
+    for event in standing_switches(events, agent_id):
+        if isinstance(event, ModelChangedEvent):
+            choice = replace(choice, model=event.new_model)
+        else:
+            choice = replace(choice, agent_type=event.new_type)
+    return choice
+
+
+def standing_switches(
+    events: Sequence[AgentEvent], agent_id: AgentId
+) -> list[AgentChangedEvent | ModelChangedEvent]:
+    """The switches still in effect: a new agent brings its own model."""
+    agent_switch: list[AgentChangedEvent | ModelChangedEvent] = []
+    model_switch: list[AgentChangedEvent | ModelChangedEvent] = []
     for event in events:
         if event.agent_id != agent_id:
             continue
         if isinstance(event, ModelChangedEvent):
-            choice = replace(choice, model=event.new_model)
+            model_switch = [event]
         elif isinstance(event, AgentChangedEvent):
-            choice = AgentChoice(agent_type=event.new_type)
-    return choice
+            agent_switch = [event]
+            model_switch = []
+    return agent_switch + model_switch

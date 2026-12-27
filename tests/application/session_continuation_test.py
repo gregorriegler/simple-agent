@@ -18,6 +18,7 @@ from simple_agent.application.events_to_messages import events_to_messages
 from simple_agent.application.llm import AssistantMessage, SystemMessage
 from simple_agent.application.llm_stub import StubLLM, says
 from simple_agent.infrastructure.file_event_store import FileEventStore
+from simple_agent.infrastructure.file_session_storage import FileSessionStorage
 from tests.session_test_bed import CapturingLLM, SessionTestBed
 from tests.tool_calls import bash, cat, complete_task, subagent
 from tests.transcript import render_messages
@@ -258,6 +259,32 @@ async def test_a_choice_that_is_gone_falls_back_to_the_original(tmp_path):
 
     started = result.events.get_events(AgentStartedEvent)[-1]
     assert (started.agent_name, started.model) == ("Agent", "default-model")
+
+
+@pytest.mark.asyncio
+async def test_a_switched_agent_and_model_survive_clearing_and_continuing(tmp_path):
+    def session(continuing: bool) -> SessionTestBed:
+        storage = FileSessionStorage.create(tmp_path, continuing, cwd=tmp_path)
+        return SessionTestBed().with_llm_provider(LLMPerModel()).stored_in(storage)
+
+    await (
+        session(continuing=False)
+        .with_user_inputs(
+            "Old", "/agent coding", "/model big-model", "/clear", "New", "\n"
+        )
+        .run()
+    )
+    result = await (
+        session(continuing=True)
+        .continuing_session()
+        .with_user_inputs("Continue", "\n")
+        .run()
+    )
+
+    prompts = [e.input_text for e in result.events.get_events(UserPromptedEvent)]
+    assert prompts == ["New", "Continue"]
+    started = result.events.get_events(AgentStartedEvent)[-1]
+    assert (started.agent_name, started.model) == ("Coding", "big-model")
 
 
 async def continue_after(tmp_path, *commands):
