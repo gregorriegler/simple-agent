@@ -43,10 +43,6 @@ class TextualApp(App):
         self._session_runner = session_runner
         return await self.run_async()
 
-    def shutdown(self):
-        if self.is_running:
-            self.exit()
-
     BINDINGS = [
         ("alt+left", "previous_tab", "Previous Tab"),
         ("alt+right", "next_tab", "Next Tab"),

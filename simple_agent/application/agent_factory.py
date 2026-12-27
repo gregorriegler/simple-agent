@@ -54,10 +54,6 @@ class AgentFactory:
         self._agent_task_manager = agent_task_manager
         self._observation = observation
 
-    @property
-    def event_bus(self) -> EventBus:
-        return self._event_bus
-
     def create_inbox(
         self, agent_id: AgentId, initial_message: str | None = None
     ) -> Inbox:
