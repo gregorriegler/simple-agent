@@ -1,7 +1,12 @@
 import pytest
 from approvaltests import Options, verify
 
-from simple_agent.application.events import ErrorEvent, UserPromptedEvent
+from simple_agent.application.events import (
+    AssistantRespondedEvent,
+    ErrorEvent,
+    UserPromptedEvent,
+)
+from simple_agent.application.llm import LLMResponse, TokenUsage
 from simple_agent.application.llm_stub import says
 from tests.session_test_bed import SessionTestBed
 from tests.test_helpers import (
@@ -159,3 +164,16 @@ async def test_a_huge_user_message_is_truncated():
     assert len(prompted[0].input_text) < 40_000
     assert "truncated" in prompted[0].input_text
     assert "truncated" in result.all_messages()
+
+
+async def test_the_agent_publishes_how_many_tokens_it_sent():
+    class CountingLLM:
+        model = "counting-model"
+
+        async def call_async(self, messages):
+            return LLMResponse(answer="Hi", usage=TokenUsage(input_tokens=1200))
+
+    result = await SessionTestBed().with_llm(CountingLLM()).run()
+
+    responded = result.events.get_events(AssistantRespondedEvent)
+    assert responded[0].input_tokens == 1200

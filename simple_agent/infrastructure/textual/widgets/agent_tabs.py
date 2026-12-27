@@ -25,6 +25,7 @@ from simple_agent.application.events import (
 )
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.tool_library import ToolDeclarations, call_header
+from simple_agent.infrastructure.textual.widgets.agent_header import share_of_context
 from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree, Lifecycle
 from simple_agent.infrastructure.textual.widgets.agent_workspace import AgentWorkspace
 
@@ -236,7 +237,8 @@ class AgentTabs(ContentSwitcher):
             workspace.write_message(f"\n**❌ Error: {event.message}**")
         elif isinstance(event, AssistantRespondedEvent):
             workspace.header.show(
-                model=event.model, token_usage=event.token_usage_display
+                model=event.model,
+                token_usage=share_of_context(event.model, event.input_tokens),
             )
         elif isinstance(event, ModelChangedEvent):
             workspace.header.show(model=event.new_model)

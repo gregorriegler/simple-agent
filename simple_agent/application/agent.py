@@ -240,7 +240,7 @@ class Agent(SlashCommandVisitor):
                         self.agent_id,
                         response.answer,
                         model=response.model,
-                        token_usage_display=response.token_usage_display(),
+                        input_tokens=response.input_tokens,
                         tool_calls=tool_calls,
                     )
                 )

@@ -5,7 +5,7 @@ Agent/Coding:        agent_finished: None
 Agent/Coding:         agent_started: Coding test-model coding human_review
 Agent:         agent_started: Agent default-model agent human_review
 Agent:         user_prompted: test message
-Agent:   assistant_responded:   0.0%
+Agent:   assistant_responded:   0
 Agent: user_prompt_requested: 
 Agent/Coding:         agent_started: Coding default-model coding human_review
 Agent/Coding: user_prompt_requested: 

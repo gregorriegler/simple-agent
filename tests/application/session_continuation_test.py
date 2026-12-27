@@ -34,7 +34,7 @@ async def test_continued_session_loads_previous_messages_into_llm(tmp_path):
             agent_id=agent_id,
             response="Hi there!",
             model="test-model",
-            token_usage_display="50.0%",
+            input_tokens=500,
         )
     )
 

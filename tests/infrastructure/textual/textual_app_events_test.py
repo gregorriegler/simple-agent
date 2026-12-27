@@ -342,9 +342,11 @@ async def test_title_follows_model_and_token_usage(textual_harness):
     async with app.run_test() as pilot:
         await pilot.pause()
         for event in [
-            AgentStartedEvent(agent_id, "MyAgent", "small"),
-            AssistantRespondedEvent(agent_id, model="small", token_usage_display="3%"),
-            ModelChangedEvent(agent_id, "small", "large"),
+            AgentStartedEvent(agent_id, "MyAgent", "claude-sonnet-4-5-20250929"),
+            AssistantRespondedEvent(
+                agent_id, model="claude-sonnet-4-5-20250929", input_tokens=6_000
+            ),
+            ModelChangedEvent(agent_id, "claude-sonnet-4-5-20250929", "large"),
             ConversationClearedEvent(agent_id),
         ]:
             event_bus.publish(event)
@@ -352,9 +354,9 @@ async def test_title_follows_model_and_token_usage(textual_harness):
             titles.append(_title(app, agent_id))
 
     assert titles == [
-        "MyAgent [small]",
-        "MyAgent [small: 3%]",
-        "MyAgent [large: 3%]",
+        "MyAgent [claude-sonnet-4-5-20250929]",
+        "MyAgent [claude-sonnet-4-5-20250929: 3.0%]",
+        "MyAgent [large: 3.0%]",
         "MyAgent [large]",
     ]
 

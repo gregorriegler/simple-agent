@@ -58,7 +58,6 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
             agent_id=agent_id,
             response="Thinking...",
             model="stub-model",
-            token_usage_display="0.0%",
         ),
         ToolCalledEvent(
             agent_id=agent_id,
@@ -76,7 +75,6 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
             agent_id=agent_id,
             response="Starting subagent",
             model="stub-model",
-            token_usage_display="0.0%",
         ),
         AgentStartedEvent(
             agent_id=subagent_id,
@@ -89,7 +87,6 @@ async def test_continuation_ui_shows_same_content_after_restore(tmp_path):
             agent_id=subagent_id,
             response="Hello from subagent!",
             model="stub-model",
-            token_usage_display="0.0%",
         ),
     ]
 
@@ -151,15 +148,15 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
         AgentStartedEvent(
             agent_id=agent_id,
             agent_name="Agent",
-            model="stub-model",
+            model="claude-sonnet-4-5-20250929",
             agent_type=AgentType("agent"),
         ),
         UserPromptedEvent(agent_id=agent_id, input_text="run bash sleep 5"),
         AssistantRespondedEvent(
             agent_id=agent_id,
             response="",
-            model="stub-model",
-            token_usage_display="0.4%",
+            model="claude-sonnet-4-5-20250929",
+            input_tokens=800,
         ),
         ToolCalledEvent(
             agent_id=agent_id,
@@ -174,8 +171,8 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
         AssistantRespondedEvent(
             agent_id=agent_id,
             response="Done.",
-            model="stub-model",
-            token_usage_display="0.4%",
+            model="claude-sonnet-4-5-20250929",
+            input_tokens=800,
         ),
         AssistantSaidEvent(agent_id=agent_id, message="Done."),
         AgentFinishedEvent(agent_id=agent_id),
@@ -233,13 +230,13 @@ async def test_continuation_does_not_restore_a_tab_for_a_finished_subagent(tmp_p
         AgentStartedEvent(
             agent_id=agent_id,
             agent_name="Agent",
-            model="stub-model",
+            model="claude-sonnet-4-5-20250929",
             agent_type=AgentType("agent"),
         ),
         AgentStartedEvent(
             agent_id=subagent_id,
             agent_name="Naming",
-            model="stub-model",
+            model="claude-sonnet-4-5-20250929",
             agent_type=AgentType("naming"),
         ),
         UserPromptedEvent(agent_id=subagent_id, input_text="Observe this"),

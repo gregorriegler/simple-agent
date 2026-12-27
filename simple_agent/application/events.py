@@ -88,7 +88,7 @@ class AssistantRespondedEvent(AgentEvent):
     event_name: ClassVar[str] = "assistant_responded"
     response: str = ""
     model: str = ""
-    token_usage_display: str = ""
+    input_tokens: int = 0
     tool_calls: dict[str, ToolCall] = field(default_factory=dict)
 
 

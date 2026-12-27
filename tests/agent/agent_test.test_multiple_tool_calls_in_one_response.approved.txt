@@ -2,7 +2,7 @@
 Agent:       session_started: False
 Agent:         agent_started: Agent stub-model agent human_review
 Agent:         user_prompted: Test message
-Agent:   assistant_responded: I will list the files and then read one. stub-model 0.0%
+Agent:   assistant_responded: I will list the files and then read one. stub-model 0
 Agent:        assistant_said: I will list the files and then read one.
 Agent:           tool_called: Agent::tool_call::1 ls path="/tmp/test_path"
 Agent:           tool_result: Agent::tool_call::1 .
@@ -16,7 +16,7 @@ def hello():
     print('Hello')
     return 42
 @@ end lines 1-3 @@
-Agent:   assistant_responded:  stub-model 0.0%
+Agent:   assistant_responded:  stub-model 0
 Agent:           tool_called: Agent::tool_call::3 complete-task answer="summary"
 Agent:           tool_result: Agent::tool_call::3 summary
 Agent: user_prompt_requested: 

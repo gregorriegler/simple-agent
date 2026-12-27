@@ -1,6 +1,15 @@
 from rich.markup import escape
 from textual.widgets import Static
 
+from simple_agent.application.model_info import ModelInfo
+
+
+def share_of_context(model: str, input_tokens: int) -> str:
+    context_window = ModelInfo.get_context_window(model)
+    if context_window == 0:
+        return "0.0%"
+    return f"{input_tokens / context_window * 100:.1f}%"
+
 
 class AgentHeader(Static):
     """Shows who the agent is, its model and how many tokens it has used."""

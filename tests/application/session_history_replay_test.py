@@ -131,7 +131,7 @@ async def test_continuing_session_replays_subagent_history(tmp_path):
 
 @pytest.mark.asyncio
 async def test_continuing_session_restores_token_metadata(tmp_path):
-    """When continuing a session, token usage display should be restored."""
+    """When continuing a session, the used tokens should be restored."""
     agent_id = AgentId("Agent")
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=agent_id, input_text="Hello"))
@@ -140,7 +140,7 @@ async def test_continuing_session_restores_token_metadata(tmp_path):
             agent_id=agent_id,
             response="Hi there!",
             model="claude-3-sonnet",
-            token_usage_display="0.8%",
+            input_tokens=800,
         )
     )
 
@@ -158,7 +158,7 @@ async def test_continuing_session_restores_token_metadata(tmp_path):
             agent_id=agent_id,
             response="Hi there!",
             model="claude-3-sonnet",
-            token_usage_display="0.8%",
+            input_tokens=800,
         )
     )
 

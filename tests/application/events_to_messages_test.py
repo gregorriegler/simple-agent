@@ -39,7 +39,7 @@ class TestEventsToMessages:
                 agent_id=agent_id,
                 response="Hi there!",
                 model="test-model",
-                token_usage_display="50.0%",
+                input_tokens=500,
             )
         ]
 

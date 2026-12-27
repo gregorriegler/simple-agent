@@ -2,7 +2,6 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
-from .model_info import ModelInfo
 from .tool_library import ToolCall
 
 T = TypeVar("T", covariant=True)
@@ -88,13 +87,9 @@ class LLMResponse:
         if self.message is None:
             self.message = self.answer
 
-    def token_usage_display(self) -> str:
-        input_tokens = self.usage.input_tokens if self.usage else 0
-        max_tokens = ModelInfo.get_context_window(self.model)
-        if max_tokens == 0:
-            return "0.0%"
-        percentage = (input_tokens / max_tokens) * 100
-        return f"{percentage:.1f}%"
+    @property
+    def input_tokens(self) -> int:
+        return self.usage.input_tokens if self.usage else 0
 
 
 class LLM(Protocol):

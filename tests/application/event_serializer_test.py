@@ -53,7 +53,7 @@ class TestEventSerializer:
             agent_id=AgentId("Agent"),
             response="Hi there!",
             model="claude-sonnet-4-20250514",
-            token_usage_display="0.1%",
+            input_tokens=200,
             tool_calls={"call-1": ToolCall("bash", {"command": "ls"}, {"id": "x"})},
         )
 
@@ -64,7 +64,7 @@ class TestEventSerializer:
             "agent_id": "Agent",
             "response": "Hi there!",
             "model": "claude-sonnet-4-20250514",
-            "token_usage_display": "0.1%",
+            "input_tokens": 200,
             "tool_calls": [
                 {
                     "call_id": "call-1",
@@ -81,7 +81,7 @@ class TestEventSerializer:
             "agent_id": "Agent",
             "response": "Hi there!",
             "model": "claude-sonnet-4-20250514",
-            "token_usage_display": "0.1%",
+            "input_tokens": 200,
             "tool_calls": [
                 {
                     "call_id": "call-1",
@@ -98,7 +98,7 @@ class TestEventSerializer:
         assert result.agent_id == AgentId("Agent")
         assert result.response == "Hi there!"
         assert result.model == "claude-sonnet-4-20250514"
-        assert result.token_usage_display == "0.1%"
+        assert result.input_tokens == 200
         assert result.tool_calls == {
             "call-1": ToolCall("bash", {"command": "ls"}, {"id": "x"})
         }
@@ -286,7 +286,7 @@ class TestEventSerializer:
                 agent_id=AgentId("Agent"),
                 response="Response",
                 model="model",
-                token_usage_display="50.0%",
+                input_tokens=500,
             ),
             AgentStartedEvent(
                 agent_id=AgentId("Agent/Sub"),
