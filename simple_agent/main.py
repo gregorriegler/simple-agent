@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 
 from simple_agent.application.agent_factory import AgentFactory
+from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.display_type import DisplayType
 from simple_agent.application.event_bus import SimpleEventBus
@@ -93,7 +94,7 @@ async def _run_main(
     else:
         inboxes = AgentInboxes()
 
-    agent_library = create_agent_library(user_config, args)
+    agent_library = create_agent_library(user_config)
 
     session_storage = FileSessionStorage.create(
         Path(cwd) / ".simple-agent" / "sessions",
@@ -124,7 +125,9 @@ async def _run_main(
 
     project_tree = FileSystemProjectTree(Path(cwd))
 
-    starting_agent_id = agent_library.starting_agent_id().with_root(session_storage)
+    starting_agent_type = get_starting_agent(user_config, args)
+    starting_agent = agent_library.read_agent_definition(starting_agent_type)
+    starting_agent_id = AgentId(starting_agent.agent_name()).with_root(session_storage)
     agent_task_manager = AgentTaskManager()
 
     textual_app = TextualApp(
@@ -156,7 +159,7 @@ async def _run_main(
     )
     session = Session(
         starting_agent_id,
-        get_starting_agent(user_config, args),
+        starting_agent_type,
         event_bus=event_bus,
         agent_factory=agent_factory,
         inboxes=inboxes,
@@ -212,8 +215,10 @@ async def main_async(on_user_prompt_requested=None, llm_provider=None):
 
 
 def print_system_prompt_command(user_config, cwd, args):
-    agent_library = create_agent_library(user_config, args)
-    agent_definition = agent_library._starting_agent_definition()
+    agent_library = create_agent_library(user_config)
+    agent_definition = agent_library.read_agent_definition(
+        get_starting_agent(user_config, args)
+    )
     system_prompt = agent_definition.prompt().render(FileSystemProjectTree(Path(cwd)))
     print(system_prompt)
     return

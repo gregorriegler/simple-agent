@@ -1,5 +1,4 @@
 from simple_agent.application.agent_definition import AgentDefinition
-from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_library import AgentLibrary
 from simple_agent.application.agent_type import AgentType
 from tests.system_prompt_generator_test import GroundRulesStub
@@ -26,9 +25,3 @@ class InMemoryAgentLibrary(AgentLibrary):
             GroundRulesStub("Test system prompt"),
             EmbeddedContentStub(),
         )
-
-    def starting_agent_id(self) -> AgentId:
-        return AgentId(self._starting_agent_definition().agent_name())
-
-    def _starting_agent_definition(self) -> AgentDefinition:
-        return self.read_agent_definition(AgentType("agent"))

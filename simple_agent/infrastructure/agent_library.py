@@ -5,18 +5,15 @@ import os
 from importlib import resources
 
 from simple_agent.application.agent_definition import AgentDefinition
-from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_library import AgentLibrary
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.embedded_content import EmbeddedContent
 from simple_agent.application.ground_rules import GroundRules
-from simple_agent.application.session import SessionArgs
 from simple_agent.infrastructure.agent_file_conventions import (
     agent_type_from_filename,
     filename_from_agent_type,
 )
 from simple_agent.infrastructure.agents_md_ground_rules import AgentsMdGroundRules
-from simple_agent.infrastructure.configuration import get_starting_agent
 from simple_agent.infrastructure.file_system_embedded_content import (
     FileSystemEmbeddedContent,
 )
@@ -28,11 +25,10 @@ BUILTIN_AGENT_DIRECTORY = os.path.join(
 
 
 class FileSystemAgentLibrary(AgentLibrary):
-    def __init__(self, directory: str, starting_agent_type: AgentType | None = None):
+    def __init__(self, directory: str):
         self.directory = directory
         self.ground_rules: GroundRules = AgentsMdGroundRules()
         self.embedded_content: EmbeddedContent = FileSystemEmbeddedContent(directory)
-        self._starting_agent_type = starting_agent_type
 
     def list_agent_types(self) -> list[str]:
         if not os.path.isdir(self.directory):
@@ -65,20 +61,11 @@ class FileSystemAgentLibrary(AgentLibrary):
     def has_any(self) -> bool:
         return bool(self.list_agent_types())
 
-    def starting_agent_id(self) -> AgentId:
-        return AgentId(self._starting_agent_definition().agent_name())
-
-    def _starting_agent_definition(self) -> AgentDefinition:
-        if self._starting_agent_type is None:
-            raise ValueError("starting agent type not configured")
-        return self.read_agent_definition(self._starting_agent_type)
-
 
 class BuiltinAgentLibrary:
     def __init__(
         self,
         ground_rules: GroundRules | None = None,
-        starting_agent_type: AgentType | None = None,
     ):
         self.package = "simple_agent.agents"
         if ground_rules is not None:
@@ -88,7 +75,6 @@ class BuiltinAgentLibrary:
         self.embedded_content: EmbeddedContent = FileSystemEmbeddedContent(
             BUILTIN_AGENT_DIRECTORY
         )
-        self._starting_agent_type = starting_agent_type
 
     def list_agent_types(self) -> list[str]:
         return self._discover_agent_types()
@@ -111,14 +97,6 @@ class BuiltinAgentLibrary:
                 return AgentDefinition(
                     agent_type, content, self.ground_rules, self.embedded_content
                 )
-
-    def starting_agent_id(self) -> AgentId:
-        return AgentId(self._starting_agent_definition().agent_name())
-
-    def _starting_agent_definition(self) -> AgentDefinition:
-        if self._starting_agent_type is None:
-            raise ValueError("starting agent type not configured")
-        return self.read_agent_definition(self._starting_agent_type)
 
     def _discover_agent_types(self) -> list[str]:
         try:
@@ -144,13 +122,10 @@ def agent_definitions_directory(user_config: UserConfiguration) -> str:
     return BUILTIN_AGENT_DIRECTORY
 
 
-def create_agent_library(
-    user_config: UserConfiguration, args: SessionArgs | None = None
-) -> AgentLibrary:
-    starting_agent_type = get_starting_agent(user_config, args)
+def create_agent_library(user_config: UserConfiguration) -> AgentLibrary:
     candidate_directories = user_config.agents_candidate_directories()
     for directory in candidate_directories:
-        filesystem_definitions = FileSystemAgentLibrary(directory, starting_agent_type)
+        filesystem_definitions = FileSystemAgentLibrary(directory)
         if filesystem_definitions.has_any():
             return filesystem_definitions
-    return BuiltinAgentLibrary(starting_agent_type=starting_agent_type)
+    return BuiltinAgentLibrary()
