@@ -1,7 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from simple_agent.application.agent_choice import ORIGINAL_CHOICE
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_library import AgentLibrary
@@ -14,8 +13,9 @@ from simple_agent.application.event_store import EventStore
 from simple_agent.application.events import AgentEvent, SessionStartedEvent
 from simple_agent.application.history_replayer import HistoryReplayer
 from simple_agent.application.inboxes import Inboxes
-from simple_agent.application.llm import LLMProvider, Messages
+from simple_agent.application.llm import LLMProvider
 from simple_agent.application.observation import Observation
+from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.project_tree import ProjectTree
 from simple_agent.application.report_to_parent import ReportToParent
 from simple_agent.application.tool_library_factory import ToolLibraryFactory
@@ -36,6 +36,7 @@ class Session:
     def __init__(
         self,
         starting_agent_id: AgentId,
+        starting_agent_type: AgentType,
         event_bus: EventBus,
         tool_library_factory: ToolLibraryFactory,
         agent_library: AgentLibrary,
@@ -49,6 +50,7 @@ class Session:
         observation: Observation | None = None,
     ):
         self._starting_agent_id = starting_agent_id
+        self._starting_agent_type = starting_agent_type
         self._event_bus = event_bus
         self._tool_library_factory = tool_library_factory
         self._agent_library = agent_library
@@ -94,27 +96,21 @@ class Session:
             unfinished_subagents = await history_replayer.replay_all_agents_async(
                 self._starting_agent_id
             )
-            context = agent_factory.history_of(self._starting_agent_id)
-            choice = agent_factory.choice_of(self._starting_agent_id)
-        else:
-            context = Messages()
-            choice = ORIGINAL_CHOICE
 
         if self._on_replay_complete:
             self._on_replay_complete()
 
-        agent_definition = self._agent_library._starting_agent_definition()
-        agent_inbox = agent_factory.create_inbox(
-            self._starting_agent_id, args.start_message
-        )
-        agent = agent_factory.create_agent(
-            self._starting_agent_id,
-            agent_definition,
-            context,
-            agent_definition.agent_type,
-            inbox=agent_inbox,
-            choice=choice,
-        )
+        agent_factory.create_inbox(self._starting_agent_id, args.start_message)
+        if args.continue_session:
+            agent = agent_factory.create_agent_from_history(
+                self._starting_agent_id,
+                self._starting_agent_type,
+                OnComplete.HUMAN_REVIEW,
+            )
+        else:
+            agent = agent_factory.create_new_agent(
+                self._starting_agent_id, self._starting_agent_type
+            )
 
         for event in unfinished_subagents:
             if event.agent_id is None or event.agent_type is None:

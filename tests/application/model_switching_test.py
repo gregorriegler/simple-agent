@@ -2,6 +2,7 @@ import pytest
 
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
+from simple_agent.application.agent_type import AgentType
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.event_store import NoOpEventStore
 from simple_agent.application.llm import (
@@ -66,6 +67,7 @@ async def test_model_switching_uses_new_llm_instance():
     starting_agent_id = AgentId("Agent")
     session = Session(
         starting_agent_id,
+        AgentType("agent"),
         event_bus=event_bus,
         tool_library_factory=ToolLibraryFactoryStub(
             llm_provider.get("default"),

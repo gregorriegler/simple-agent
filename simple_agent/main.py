@@ -17,6 +17,7 @@ from simple_agent.application.llm_stub import StubLLMProvider
 from simple_agent.application.observation import Observation
 from simple_agent.application.session import Session, SessionArgs
 from simple_agent.infrastructure.agent_library import create_agent_library
+from simple_agent.infrastructure.configuration import get_starting_agent
 from simple_agent.infrastructure.event_logger import EventLogger
 from simple_agent.infrastructure.file_event_store import FileEventStore
 from simple_agent.infrastructure.file_intents import FileIntents
@@ -135,6 +136,7 @@ async def _run_main(
     )
     session = Session(
         starting_agent_id,
+        get_starting_agent(user_config, args),
         event_bus=event_bus,
         tool_library_factory=tool_library_factory,
         agent_library=agent_library,

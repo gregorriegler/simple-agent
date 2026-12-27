@@ -92,6 +92,10 @@ class AgentFactory:
     def choice_of(self, agent_id: AgentId) -> AgentChoice:
         return last_choice(self._event_store.load_events(agent_id), agent_id)
 
+    def create_new_agent(self, agent_id: AgentId, agent_type: AgentType) -> Agent:
+        definition = self._agent_library.read_agent_definition(agent_type)
+        return self.create_agent(agent_id, definition, Messages(), agent_type)
+
     def create_agent_from_history(
         self, agent_id: AgentId, agent_type: AgentType, on_complete: OnComplete
     ) -> Agent:

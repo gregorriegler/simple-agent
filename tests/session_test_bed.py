@@ -311,6 +311,7 @@ name: Orchestrator
         event_store = self._event_store or NoOpEventStore()
         session = Session(
             root_agent_id,
+            AgentType("agent"),
             event_bus=event_bus,
             tool_library_factory=tool_library_factory,
             agent_library=agent_library,
