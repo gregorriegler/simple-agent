@@ -68,20 +68,15 @@ class AgentFactory:
             inbox.put(initial_message)
         return inbox
 
-    def create_spawner(
-        self, parent_agent_id: AgentId, parent_inbox: Inbox
-    ) -> SubagentSpawner:
+    def create_spawner(self, parent_agent_id: AgentId) -> SubagentSpawner:
         async def delegate(agent_type, task_description, background=False):
-            agent_id, inbox, task = self._spawn(
+            inbox, task = self._spawn(
                 parent_agent_id,
                 agent_type,
                 task_description,
                 OnComplete.CLOSE if background else OnComplete.HUMAN_REVIEW,
             )
             if background:
-                task.add_done_callback(
-                    lambda done: self._report_completion(parent_inbox, agent_id, done)
-                )
                 return SingleToolResult("Subagent started")
             try:
                 return await asyncio.shield(task)
@@ -97,7 +92,7 @@ class AgentFactory:
         agent_type: AgentType,
         task_description: str,
         on_complete: OnComplete,
-    ) -> tuple[AgentId, Inbox, asyncio.Task]:
+    ) -> tuple[Inbox, asyncio.Task]:
         definition = self._agent_library.read_agent_definition(agent_type)
         agent_id = parent_agent_id.create_subagent_id(
             definition.agent_name(), self._agent_suffixer
@@ -114,7 +109,7 @@ class AgentFactory:
             on_complete=on_complete,
         )
         task = self._agent_task_manager.start_task(agent_id, subagent.start())
-        return agent_id, inbox, task
+        return inbox, task
 
     @staticmethod
     async def _end(task: asyncio.Task, inbox: Inbox) -> None:
@@ -122,16 +117,6 @@ class AgentFactory:
         inbox.close()
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
-
-    @staticmethod
-    def _report_completion(
-        parent_inbox: Inbox, agent_id: AgentId, done: asyncio.Task
-    ) -> None:
-        if done.cancelled() or done.exception() is not None:
-            return
-        result = done.result()
-        outcome = "completed" if result.success else "failed"
-        parent_inbox.put(f"Subagent {agent_id} {outcome}: {result}")
 
     def history_of(self, agent_id: AgentId) -> Messages:
         events = self._event_store.load_events(agent_id)
@@ -215,7 +200,7 @@ class AgentFactory:
         model: str | None = None,
     ) -> Brain:
         tool_context = ToolContext(definition.tool_keys(), agent_id, inbox)
-        spawner = self.create_spawner(agent_id, inbox)
+        spawner = self.create_spawner(agent_id)
         subagents = definition.subagents(self._agent_library.list_agent_types())
         tools = self._tool_library_factory.create(
             tool_context, spawner, AgentTypes(subagents)

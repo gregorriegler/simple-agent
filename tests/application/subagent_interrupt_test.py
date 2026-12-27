@@ -23,7 +23,7 @@ async def test_interrupting_the_parent_ends_the_subagent_it_waits_for():
     finished: list[AgentFinishedEvent] = []
     event_bus.subscribe(AgentFinishedEvent, Call(finished.append))
     factory = _factory(FixedLLMProvider(SlowLLM()), AgentInboxes(), event_bus)
-    spawn = factory.create_spawner(PARENT, factory.create_inbox(PARENT))
+    spawn = factory.create_spawner(PARENT)
 
     parent_waits = asyncio.create_task(spawn(AgentType("coding"), "do the sub task"))
     await asyncio.sleep(0.1)

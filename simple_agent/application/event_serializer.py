@@ -79,7 +79,8 @@ def _calls_from_list(calls: list[dict]) -> dict[str, ToolCall]:
 
 
 def _result_to_dict(result: ToolResult | None) -> dict:
-    result = result or SingleToolResult()
+    if result is None:
+        return {}
     return {
         "result_message": result.message,
         "display_title": result.display_title,
@@ -95,13 +96,15 @@ def _status_of(result: ToolResult) -> ToolResultStatus:
     return ToolResultStatus.SUCCESS if result.success else ToolResultStatus.FAILURE
 
 
-def _result_from_dict(data: dict) -> ToolResult:
+def _result_from_dict(data: dict) -> ToolResult | None:
+    if "status" not in data:
+        return None
     return SingleToolResult(
         message=data.get("result_message", ""),
         display_title=data.get("display_title", ""),
         display_body=data.get("display_body", ""),
         display_language=data.get("display_language", ""),
-        status=_status_from(data.get("status", "success")),
+        status=_status_from(data["status"]),
     )
 
 

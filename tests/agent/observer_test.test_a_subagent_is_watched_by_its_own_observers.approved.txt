@@ -33,16 +33,16 @@ Agent/Coding:        assistant_said: I will rename it.
 Agent/Coding:           tool_called: Agent/Coding::tool_call::3 complete-task answer="renamed the file"
 Agent/Coding:           tool_result: Agent/Coding::tool_call::3 renamed the file
 Agent/Coding: user_prompt_requested: 
-Agent/Coding:        agent_finished: 
+Agent/Coding:        agent_finished: renamed the file
 Agent/Coding:         session_ended: 
-Agent/Coding/Naming:        agent_finished: 
+Agent/Coding/Naming:        agent_finished: judged the new file
 Agent/Coding/Naming:         session_ended: 
 Agent:           tool_result: Agent::tool_call::1 renamed the file
 Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::2 complete-task answer="stored the greeting"
 Agent:           tool_result: Agent::tool_call::2 stored the greeting
 Agent: user_prompt_requested: 
-Agent:        agent_finished: 
+Agent:        agent_finished: stored the greeting
 Agent:         session_ended: 
 
 # Messages:

@@ -20,6 +20,7 @@ from simple_agent.application.inboxes import Inboxes
 from simple_agent.application.llm import LLMProvider, Messages
 from simple_agent.application.observation import Observation
 from simple_agent.application.project_tree import ProjectTree
+from simple_agent.application.report_to_parent import ReportToParent
 from simple_agent.application.tool_library_factory import ToolLibraryFactory
 
 
@@ -63,6 +64,7 @@ class Session:
         self._on_replay_complete = on_replay_complete
         self._observation = observation
         self._checkpoint_detector = CheckpointDetector(event_bus)
+        self._report_to_parent = ReportToParent(event_bus, inboxes)
 
     def _resumed_as_observer(self, agent_id: AgentId, agent_type: AgentType) -> bool:
         if not self._observation:

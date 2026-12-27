@@ -16,6 +16,7 @@ from simple_agent.application.events import (
 )
 from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.llm_stub import create_llm_stub
+from simple_agent.application.report_to_parent import ReportToParent
 from simple_agent.infrastructure.file_intents import FileIntents
 from simple_agent.infrastructure.file_todos import FileTodos
 from simple_agent.tools.all_tools import AllToolsFactory
@@ -53,7 +54,7 @@ async def test_background_subagent_finishes_on_complete_task_without_asking_for_
 async def test_background_subagent_reports_its_summary_to_the_parent_inbox():
     factory = _factory(FixedLLMProvider(create_llm_stub([complete_task("sub done")])))
     parent_inbox = factory.create_inbox(AgentId("Agent"))
-    spawn = factory.create_spawner(AgentId("Agent"), parent_inbox)
+    spawn = factory.create_spawner(AgentId("Agent"))
 
     await spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.gather(*_other_tasks())
@@ -64,7 +65,7 @@ async def test_background_subagent_reports_its_summary_to_the_parent_inbox():
 async def test_background_subagent_that_fails_reports_the_failure():
     factory = _factory(FixedLLMProvider(FailingLLM("boom")))
     parent_inbox = factory.create_inbox(AgentId("Agent"))
-    spawn = factory.create_spawner(AgentId("Agent"), parent_inbox)
+    spawn = factory.create_spawner(AgentId("Agent"))
 
     await spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.gather(*_other_tasks())
@@ -156,7 +157,7 @@ async def test_background_subagent_that_ends_with_text_does_not_take_the_parents
         FixedLLMProvider(create_llm_stub(["done, I think"])), inboxes, event_bus
     )
     parent_inbox = factory.create_inbox(AgentId("Agent"))
-    spawn = factory.create_spawner(AgentId("Agent"), parent_inbox)
+    spawn = factory.create_spawner(AgentId("Agent"))
     subagent_waits = asyncio.Event()
     event_bus.subscribe(UserPromptRequestedEvent, Call(lambda _: subagent_waits.set()))
 
@@ -172,8 +173,11 @@ async def test_background_subagent_that_ends_with_text_does_not_take_the_parents
 
 
 def _factory(llm_provider, inboxes=None, event_bus=None) -> AgentFactory:
+    event_bus = event_bus or SimpleEventBus()
+    inboxes = inboxes or AgentInboxes()
+    ReportToParent(event_bus, inboxes)
     return AgentFactory(
-        event_bus=event_bus or SimpleEventBus(),
+        event_bus=event_bus,
         tool_library_factory=AllToolsFactory(FileIntents(), FileTodos()),
         agent_library=InMemoryAgentLibrary(
             agent="""---
@@ -183,7 +187,7 @@ name: Agent
 name: Coding
 ---""",
         ),
-        inboxes=inboxes or AgentInboxes(),
+        inboxes=inboxes,
         llm_provider=llm_provider,
         project_tree=DummyProjectTree(),
         event_store=NoOpEventStore(),

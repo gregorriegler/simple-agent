@@ -32,9 +32,9 @@ Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::3 complete-task answer="stored the greeting"
 Agent:           tool_result: Agent::tool_call::3 stored the greeting
 Agent: user_prompt_requested: 
-Agent:        agent_finished: 
+Agent:        agent_finished: stored the greeting
 Agent:         session_ended: 
-Agent/Naming:        agent_finished: 
+Agent/Naming:        agent_finished: passed on the user's wish
 Agent/Naming:         session_ended: 
 
 # Messages:

@@ -61,9 +61,7 @@ class ToolLibraryStub(AllTools):
 
             agent_id = AgentId("Agent")
             actual_tool_context = ToolContext(tool_keys or [], agent_id)
-            actual_spawner = agent_factory.create_spawner(
-                agent_id, agent_factory.create_inbox(agent_id)
-            )
+            actual_spawner = agent_factory.create_spawner(agent_id)
             actual_agent_types = AgentTypes(agent_library.list_agent_types())
 
         if actual_spawner is None:

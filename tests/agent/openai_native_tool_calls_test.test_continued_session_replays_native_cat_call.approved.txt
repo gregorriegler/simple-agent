@@ -9,7 +9,9 @@ Hello world
 @@ end lines 1-1 @@
 Agent:   assistant_responded: done test-model 0.0%
 Agent:        assistant_said: done
-Agent:        agent_finished: 
+Agent:        agent_finished: @@ lines 1-1 @@
+Hello world
+@@ end lines 1-1 @@
 Agent:         agent_started: Agent test-model agent human_review
 Agent:         user_prompted: what did it say?
 Agent:   assistant_responded: done again test-model 0.0%

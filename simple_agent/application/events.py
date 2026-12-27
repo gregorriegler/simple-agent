@@ -95,6 +95,7 @@ class AssistantRespondedEvent(AgentEvent):
 @dataclass
 class AgentFinishedEvent(AgentEvent):
     event_name: ClassVar[str] = "agent_finished"
+    result: ToolResult | None = None
 
 
 @dataclass

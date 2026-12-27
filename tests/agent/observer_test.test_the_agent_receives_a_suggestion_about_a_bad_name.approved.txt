@@ -29,9 +29,9 @@ Agent:        assistant_said: I will rename it.
 Agent:           tool_called: Agent::tool_call::3 complete-task answer="renamed the file"
 Agent:           tool_result: Agent::tool_call::3 renamed the file
 Agent: user_prompt_requested: 
-Agent:        agent_finished: 
+Agent:        agent_finished: renamed the file
 Agent:         session_ended: 
-Agent/Naming:        agent_finished: 
+Agent/Naming:        agent_finished: judged the new file
 Agent/Naming:         session_ended: 
 
 # Messages:

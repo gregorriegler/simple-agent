@@ -10,7 +10,9 @@ Hello world
 Agent:   assistant_responded: done test-model 0.0%
 Agent:        assistant_said: done
 Agent: user_prompt_requested: 
-Agent:        agent_finished: 
+Agent:        agent_finished: @@ lines 1-1 @@
+Hello world
+@@ end lines 1-1 @@
 Agent:         session_ended: 
 
 # Messages:

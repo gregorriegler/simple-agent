@@ -11,7 +11,7 @@ Agent:   assistant_responded:  stub-model 0.0%
 Agent:           tool_called: Agent::tool_call::2 complete-task answer="summary"
 Agent:           tool_result: Agent::tool_call::2 summary
 Agent: user_prompt_requested: 
-Agent:        agent_finished: 
+Agent:        agent_finished: summary
 Agent:         session_ended: 
 
 # Messages:

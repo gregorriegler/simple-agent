@@ -112,6 +112,16 @@ class Agent(SlashCommandVisitor):
                 on_complete=self.on_complete,
             )
         )
+        result: ToolResult | None = None
+        try:
+            result = await self._work_until_done()
+            return result
+        finally:
+            if not self.inbox.is_shut_down():
+                self.event_bus.publish(AgentFinishedEvent(self.agent_id, result))
+            self.event_bus.publish(SessionEndedEvent(self.agent_id))
+
+    async def _work_until_done(self) -> ToolResult:
         try:
             tool_result: ToolResult = SingleToolResult()
 
@@ -131,10 +141,6 @@ class Agent(SlashCommandVisitor):
             return tool_result
         except (EOFError, KeyboardInterrupt):
             return SingleToolResult()
-        finally:
-            if not self.inbox.is_shut_down():
-                self.event_bus.publish(AgentFinishedEvent(self.agent_id))
-            self.event_bus.publish(SessionEndedEvent(self.agent_id))
 
     def _closes_on(self, tool_result: ToolResult) -> bool:
         return self.on_complete is OnComplete.CLOSE and not tool_result.do_continue()
