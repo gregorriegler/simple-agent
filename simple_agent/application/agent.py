@@ -13,7 +13,6 @@ from .events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    AssistantSaidEvent,
     AssistantThoughtEvent,
     ConversationClearedEvent,
     ErrorEvent,
@@ -227,7 +226,7 @@ class Agent(SlashCommandVisitor):
                         AssistantThoughtEvent(self.agent_id, response.thought)
                     )
                 turn = self.brain.tools.resolve_tool_calls(
-                    response.tool_calls, response.message
+                    response.tool_calls, response.answer
                 )
                 invocations = self.tools_executor.identify(turn.invocations)
                 tool_calls = {
@@ -244,11 +243,6 @@ class Agent(SlashCommandVisitor):
                         tool_calls=tool_calls,
                     )
                 )
-
-                if response.message:
-                    self.event_bus.publish(
-                        AssistantSaidEvent(self.agent_id, response.message)
-                    )
 
                 if not invocations:
                     break

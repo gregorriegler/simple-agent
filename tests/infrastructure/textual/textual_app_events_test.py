@@ -6,7 +6,6 @@ from simple_agent.application.events import (
     AgentChangedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    AssistantSaidEvent,
     ConversationClearedEvent,
     ModelChangedEvent,
     SessionStartedEvent,
@@ -202,7 +201,7 @@ async def test_assistant_message_is_logged(textual_harness):
 
         event_bus.publish(AgentStartedEvent(agent_id, "Agent", "dummy-model"))
         await pilot.pause()
-        event_bus.publish(AssistantSaidEvent(agent_id, "Hello"))
+        event_bus.publish(AssistantRespondedEvent(agent_id, "Hello", "dummy-model"))
         await pilot.pause()
 
         assert _last_markdown_text(app, agent_id) == "**Agent:** Hello"

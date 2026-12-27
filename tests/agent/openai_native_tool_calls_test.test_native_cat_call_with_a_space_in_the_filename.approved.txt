@@ -8,7 +8,6 @@ Agent:           tool_result: Agent::tool_call::1 @@ lines 1-1 @@
 Hello world
 @@ end lines 1-1 @@
 Agent:   assistant_responded: done test-model 1
-Agent:        assistant_said: done
 Agent: user_prompt_requested: 
 Agent:        agent_finished: @@ lines 1-1 @@
 Hello world

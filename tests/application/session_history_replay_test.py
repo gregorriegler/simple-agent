@@ -6,7 +6,6 @@ from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    AssistantSaidEvent,
     CheckpointReachedEvent,
     ToolCalledEvent,
     ToolResultEvent,
@@ -46,18 +45,13 @@ async def test_continuing_session_replays_user_messages_as_events(tmp_path):
 
 @pytest.mark.asyncio
 async def test_continuing_session_replays_assistant_messages_as_events(tmp_path):
-    """When continuing a session, previous assistant messages should be replayed as AssistantSaidEvents."""
+    """When continuing a session, previous assistant messages should be replayed as AssistantRespondedEvents."""
     agent_id = AgentId("Agent")
     event_store = FileEventStore(tmp_path)
     event_store.persist(UserPromptedEvent(agent_id=agent_id, input_text="Hello"))
     event_store.persist(
         AssistantRespondedEvent(
             agent_id=agent_id, response="Previous response from assistant"
-        )
-    )
-    event_store.persist(
-        AssistantSaidEvent(
-            agent_id=agent_id, message="Previous response from assistant"
         )
     )
 
@@ -71,8 +65,8 @@ async def test_continuing_session_replays_assistant_messages_as_events(tmp_path)
     )
 
     result.assert_event_occured(
-        AssistantSaidEvent(
-            agent_id=agent_id, message="Previous response from assistant"
+        AssistantRespondedEvent(
+            agent_id=agent_id, response="Previous response from assistant"
         )
     )
 
@@ -105,9 +99,6 @@ async def test_continuing_session_replays_subagent_history(tmp_path):
     event_store.persist(
         AssistantRespondedEvent(agent_id=subagent_id, response="Subagent response")
     )
-    event_store.persist(
-        AssistantSaidEvent(agent_id=subagent_id, message="Subagent response")
-    )
 
     result = await (
         SessionTestBed()
@@ -125,7 +116,7 @@ async def test_continuing_session_replays_subagent_history(tmp_path):
         UserPromptedEvent(agent_id=subagent_id, input_text="Subagent task")
     )
     result.assert_event_occured(
-        AssistantSaidEvent(agent_id=subagent_id, message="Subagent response")
+        AssistantRespondedEvent(agent_id=subagent_id, response="Subagent response")
     )
 
 

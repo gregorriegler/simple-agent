@@ -9,7 +9,7 @@ from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.events import (
     AgentStartedEvent,
-    AssistantSaidEvent,
+    AssistantRespondedEvent,
     ErrorEvent,
     SessionEndedEvent,
     SessionInterruptedEvent,
@@ -89,7 +89,9 @@ async def test_golden_complex_scenarios(tmp_path, monkeypatch):
         capture_step("SubAgent Started")
 
         app.on_domain_event_message(
-            DomainEventMessage(AssistantSaidEvent(sub_agent_id, "Hello from SubAgent"))
+            DomainEventMessage(
+                AssistantRespondedEvent(sub_agent_id, "Hello from SubAgent", "gpt-4")
+            )
         )
         await pilot.pause()
         capture_step("SubAgent Spoke")

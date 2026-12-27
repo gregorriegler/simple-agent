@@ -15,12 +15,6 @@ class AgentEvent:
 
 
 @dataclass
-class AssistantSaidEvent(AgentEvent):
-    event_name: ClassVar[str] = "assistant_said"
-    message: str = ""
-
-
-@dataclass
 class AssistantThoughtEvent(AgentEvent):
     event_name: ClassVar[str] = "assistant_thought"
     thought: str = ""

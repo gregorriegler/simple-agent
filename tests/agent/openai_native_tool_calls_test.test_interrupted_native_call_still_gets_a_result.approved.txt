@@ -9,7 +9,6 @@ Agent:   session_interrupted:
 Agent: user_prompt_requested: 
 Agent:         user_prompted: and now?
 Agent:   assistant_responded: ok test-model 1
-Agent:        assistant_said: ok
 Agent: user_prompt_requested: 
 Agent:        agent_finished: 
 Agent:         session_ended: 

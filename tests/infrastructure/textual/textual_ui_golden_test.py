@@ -7,7 +7,7 @@ from textual.timer import Timer
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.events import (
-    AssistantSaidEvent,
+    AssistantRespondedEvent,
     SessionStartedEvent,
     ToolCalledEvent,
     ToolResultEvent,
@@ -109,7 +109,7 @@ async def test_golden_happy_path_flow(tmp_path, monkeypatch):
             DomainEventMessage(UserPromptedEvent(agent_id, "Hello"))
         )
         app.on_domain_event_message(
-            DomainEventMessage(AssistantSaidEvent(agent_id, "Hi there!"))
+            DomainEventMessage(AssistantRespondedEvent(agent_id, "Hi there!"))
         )
         await pilot.pause()
         capture_step("Assistant Reply")

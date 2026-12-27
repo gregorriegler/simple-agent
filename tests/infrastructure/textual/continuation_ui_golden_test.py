@@ -8,7 +8,6 @@ from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    AssistantSaidEvent,
     SessionStartedEvent,
     ToolCalledEvent,
     ToolResultEvent,
@@ -174,7 +173,6 @@ async def test_continuation_tool_result_is_last_event(tmp_path):
             model="claude-sonnet-4-5-20250929",
             input_tokens=800,
         ),
-        AssistantSaidEvent(agent_id=agent_id, message="Done."),
         AgentFinishedEvent(agent_id=agent_id),
     ]
 

@@ -2,8 +2,8 @@
                       Coding [stub-model: 0.0%]
  ▼ ● Agent           ▌  User: Say hello
  └── ● Coding        ▌
-
-
+                     ▌  Coding: Hello from subagent!
+                     ▌
 
 
 
@@ -42,10 +42,14 @@ Active Tab: tab-Agent-Coding
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
                 Markdown id='None' classes='message' source='**User:** Start the process'...
                   MarkdownParagraph id='None' classes='level-0' content='User: Start the process'
+                Markdown id='None' classes='message' source='**Agent:** Thinking...'...
+                  MarkdownParagraph id='None' classes='level-0' content='Agent: Thinking...'
                 Collapsible id='None' classes='tool-status-success' title='🛠️ Reading test.txt' collapsed=False
                   CollapsibleTitle id='None' classes='' content='▼ 🛠️ Reading test.txt'
                   Contents id='None' classes=''
                     TextArea id='None' classes='tool-result tool-result-success' text='Content of test.txt'
+                Markdown id='None' classes='message' source='**Agent:** Starting subagent'...
+                  MarkdownParagraph id='None' classes='level-0' content='Agent: Starting subagent'
           SmartInput id='user-input' classes='' text=''
         ResizableHorizontal id='tab-Agent-Coding' classes=''
           ResizableHorizontal id='split-view' classes=''
@@ -60,6 +64,8 @@ Active Tab: tab-Agent-Coding
               VerticalScroll id='tool-results-Agent-Coding' classes=''
                 Markdown id='None' classes='message' source='**User:** Say hello'...
                   MarkdownParagraph id='None' classes='level-0' content='User: Say hello'
+                Markdown id='None' classes='message' source='**Coding:** Hello from subagent!'...
+                  MarkdownParagraph id='None' classes='level-0' content='Coding: Hello from subagent!'
           SmartInput id='user-input' classes='' text=''
     AutocompletePopup id='None' classes=''
     AutocompletePopup id='None' classes=''
@@ -68,8 +74,8 @@ Active Tab: tab-Agent-Coding
                       Coding [stub-model: 0.0%]
  ▼ ● Agent           ▌  User: Say hello
  └── ● Coding        ▌
-
-
+                     ▌  Coding: Hello from subagent!
+                     ▌
 
 
 
@@ -108,10 +114,14 @@ Active Tab: tab-Agent-Coding
                   MarkdownParagraph id='None' classes='level-0' content='Starting new session'
                 Markdown id='None' classes='message' source='**User:** Start the process'...
                   MarkdownParagraph id='None' classes='level-0' content='User: Start the process'
+                Markdown id='None' classes='message' source='**Agent:** Thinking...'...
+                  MarkdownParagraph id='None' classes='level-0' content='Agent: Thinking...'
                 Collapsible id='None' classes='tool-status-success' title='🛠️ Reading test.txt' collapsed=False
                   CollapsibleTitle id='None' classes='' content='▼ 🛠️ Reading test.txt'
                   Contents id='None' classes=''
                     TextArea id='None' classes='tool-result tool-result-success' text='Content of test.txt'
+                Markdown id='None' classes='message' source='**Agent:** Starting subagent'...
+                  MarkdownParagraph id='None' classes='level-0' content='Agent: Starting subagent'
           SmartInput id='user-input' classes='' text=''
         ResizableHorizontal id='tab-Agent-Coding' classes=''
           ResizableHorizontal id='split-view' classes=''
@@ -126,6 +136,8 @@ Active Tab: tab-Agent-Coding
               VerticalScroll id='tool-results-Agent-Coding' classes=''
                 Markdown id='None' classes='message' source='**User:** Say hello'...
                   MarkdownParagraph id='None' classes='level-0' content='User: Say hello'
+                Markdown id='None' classes='message' source='**Coding:** Hello from subagent!'...
+                  MarkdownParagraph id='None' classes='level-0' content='Coding: Hello from subagent!'
           SmartInput id='user-input' classes='' text=''
     AutocompletePopup id='None' classes=''
     AutocompletePopup id='None' classes=''

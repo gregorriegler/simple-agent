@@ -3,7 +3,6 @@ from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    AssistantSaidEvent,
     AssistantThoughtEvent,
     ConversationClearedEvent,
     ToolCalledEvent,
@@ -181,9 +180,7 @@ class TestEventsToMessages:
             AssistantMessage("done"),
         ]
 
-    def test_an_answer_and_its_call_stay_one_turn_despite_thought_and_said_events(
-        self,
-    ):
+    def test_an_answer_and_its_call_stay_one_turn_despite_thought_events(self):
         agent_id = AgentId("Agent")
         call = ToolCall("complete-task", {"answer": "done"})
         events = [
@@ -191,7 +188,6 @@ class TestEventsToMessages:
             AssistantRespondedEvent(
                 agent_id=agent_id, response="All green.", tool_calls={"call-1": call}
             ),
-            AssistantSaidEvent(agent_id=agent_id, message="All green."),
             ToolCalledEvent(agent_id=agent_id, call_id="call-1", call=call),
             ToolResultEvent(
                 agent_id=agent_id, call_id="call-1", result=SingleToolResult("done")

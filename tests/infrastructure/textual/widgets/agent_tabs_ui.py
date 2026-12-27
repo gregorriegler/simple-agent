@@ -8,7 +8,7 @@ from simple_agent.application.events import (
     AgentChangedEvent,
     AgentFinishedEvent,
     AgentStartedEvent,
-    AssistantSaidEvent,
+    AssistantRespondedEvent,
     ConversationClearedEvent,
     UserPromptedEvent,
     UserPromptRequestedEvent,
@@ -74,7 +74,7 @@ class AgentTabsUi:
         )
 
     async def say(self, agent: str, message: str) -> None:
-        self._tabs.handle_event(AssistantSaidEvent(AgentId(agent), message))
+        self._tabs.handle_event(AssistantRespondedEvent(AgentId(agent), message))
         await self._pilot.pause()
 
     async def request_input(self, agent: str) -> None:

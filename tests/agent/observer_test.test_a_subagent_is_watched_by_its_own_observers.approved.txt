@@ -29,7 +29,6 @@ Hello
 Agent/Coding:         user_prompted: 💡 Suggestion from the naming observer:
 data1.txt says nothing about its content
 Agent/Coding:   assistant_responded: I will rename it. stub-model 0
-Agent/Coding:        assistant_said: I will rename it.
 Agent/Coding:           tool_called: Agent/Coding::tool_call::3 complete-task answer="renamed the file"
 Agent/Coding:           tool_result: Agent/Coding::tool_call::3 renamed the file
 Agent/Coding: user_prompt_requested: 

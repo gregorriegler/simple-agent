@@ -40,6 +40,12 @@ async def test_clearing_a_session_empties_its_chat(tabs):
     verify(tabs.outline())
 
 
+async def test_an_answer_without_text_shows_nothing(tabs):
+    await tabs.say("Agent", "")
+
+    assert tabs.outline() == "> tab-Agent"
+
+
 async def test_closing_a_focused_subagent_returns_to_its_parent(tabs):
     await tabs.start("Agent/Coder")
     await tabs.start("Agent/Coder/Naming")

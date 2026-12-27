@@ -11,7 +11,6 @@ Agent/Orchestrator:           tool_called: Agent/Orchestrator::tool_call::1 suba
 Agent/Orchestrator/Coding:         agent_started: Coding stub-model coding human_review
 Agent/Orchestrator/Coding:         user_prompted: say nested hello
 Agent/Orchestrator/Coding:   assistant_responded: nested hello stub-model 0
-Agent/Orchestrator/Coding:        assistant_said: nested hello
 Agent/Orchestrator/Coding:           tool_called: Agent/Orchestrator/Coding::tool_call::1 complete-task answer="I successfully said nested hello"
 Agent/Orchestrator/Coding:           tool_result: Agent/Orchestrator/Coding::tool_call::1 I successfully said nested hello
 Agent/Orchestrator/Coding: user_prompt_requested: 

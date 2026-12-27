@@ -76,7 +76,6 @@ class TokenUsage:
 class LLMResponse:
     answer: str
     tool_calls: list[ToolCall] = field(default_factory=list)
-    message: str | None = None
     model: str = ""
     usage: TokenUsage | None = None
     thought: str = ""
@@ -84,8 +83,6 @@ class LLMResponse:
     def __post_init__(self):
         if self.usage is None:
             self.usage = TokenUsage()
-        if self.message is None:
-            self.message = self.answer
 
     @property
     def input_tokens(self) -> int:

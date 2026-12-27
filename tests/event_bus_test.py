@@ -2,7 +2,7 @@ from simple_agent.application.agent_id import AgentId
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.events import (
     AgentEvent,
-    AssistantSaidEvent,
+    AssistantRespondedEvent,
     SessionEndedEvent,
     ToolResultEvent,
 )
@@ -15,10 +15,10 @@ class TestSimpleEventBus:
         event_bus = SimpleEventBus()
         handler1 = RecordingHandler()
         handler2 = RecordingHandler()
-        event_bus.subscribe(AssistantSaidEvent, handler1)
-        event_bus.subscribe(AssistantSaidEvent, handler2)
+        event_bus.subscribe(AssistantRespondedEvent, handler1)
+        event_bus.subscribe(AssistantRespondedEvent, handler2)
 
-        event = AssistantSaidEvent(AgentId("agent"), "test_data")
+        event = AssistantRespondedEvent(AgentId("agent"), "test_data")
         event_bus.publish(event)
 
         assert handler1.handled == [event]
@@ -27,7 +27,7 @@ class TestSimpleEventBus:
     def test_a_handler_is_not_called_for_other_event_types(self):
         event_bus = SimpleEventBus()
         handler = RecordingHandler()
-        event_bus.subscribe(AssistantSaidEvent, handler)
+        event_bus.subscribe(AssistantRespondedEvent, handler)
 
         event_bus.publish(
             ToolResultEvent(AgentId("agent"), "call-1", SingleToolResult("data"))
@@ -38,34 +38,34 @@ class TestSimpleEventBus:
     def test_subscribing_to_agent_event_receives_every_event(self):
         event_bus = SimpleEventBus()
         handler = RecordingHandler()
-        said = AssistantSaidEvent(AgentId("agent"), "message")
+        responded = AssistantRespondedEvent(AgentId("agent"), "message")
         ended = SessionEndedEvent(AgentId("agent"))
         event_bus.subscribe(AgentEvent, handler)
 
-        event_bus.publish(said)
+        event_bus.publish(responded)
         event_bus.publish(ended)
 
-        assert handler.handled == [said, ended]
+        assert handler.handled == [responded, ended]
 
     def test_handlers_are_called_in_the_order_they_subscribed(self):
         event_bus = SimpleEventBus()
         called = []
         event_bus.subscribe(AgentEvent, Call(lambda event: called.append("every")))
         event_bus.subscribe(
-            AssistantSaidEvent, Call(lambda event: called.append("said"))
+            AssistantRespondedEvent, Call(lambda event: called.append("responded"))
         )
 
-        event_bus.publish(AssistantSaidEvent(AgentId("agent"), "message"))
+        event_bus.publish(AssistantRespondedEvent(AgentId("agent"), "message"))
 
-        assert called == ["every", "said"]
+        assert called == ["every", "responded"]
 
     def test_an_unsubscribed_handler_is_no_longer_called(self):
         event_bus = SimpleEventBus()
         handler = RecordingHandler()
-        event_bus.subscribe(AssistantSaidEvent, handler)
+        event_bus.subscribe(AssistantRespondedEvent, handler)
 
-        event_bus.unsubscribe(AssistantSaidEvent, handler)
-        event_bus.publish(AssistantSaidEvent(AgentId("agent"), "message"))
+        event_bus.unsubscribe(AssistantRespondedEvent, handler)
+        event_bus.publish(AssistantRespondedEvent(AgentId("agent"), "message"))
 
         assert handler.handled == []
 
@@ -73,10 +73,10 @@ class TestSimpleEventBus:
         event_bus = SimpleEventBus()
         once = UnsubscribingHandler(event_bus)
         after = RecordingHandler()
-        event_bus.subscribe(AssistantSaidEvent, once)
-        event_bus.subscribe(AssistantSaidEvent, after)
+        event_bus.subscribe(AssistantRespondedEvent, once)
+        event_bus.subscribe(AssistantRespondedEvent, after)
 
-        event_bus.publish(AssistantSaidEvent(AgentId("agent"), "message"))
+        event_bus.publish(AssistantRespondedEvent(AgentId("agent"), "message"))
 
         assert len(once.handled) == 1
         assert len(after.handled) == 1
@@ -84,9 +84,9 @@ class TestSimpleEventBus:
     def test_publish_calls_handle_on_a_subscribed_handler_object(self):
         event_bus = SimpleEventBus()
         handler = RecordingHandler()
-        event = AssistantSaidEvent(AgentId("agent"), "message")
+        event = AssistantRespondedEvent(AgentId("agent"), "message")
 
-        event_bus.subscribe(AssistantSaidEvent, handler)
+        event_bus.subscribe(AssistantRespondedEvent, handler)
         event_bus.publish(event)
 
         assert handler.handled == [event]
@@ -107,4 +107,4 @@ class UnsubscribingHandler(RecordingHandler):
 
     def handle(self, event: AgentEvent) -> None:
         super().handle(event)
-        self._event_bus.unsubscribe(AssistantSaidEvent, self)
+        self._event_bus.unsubscribe(AssistantRespondedEvent, self)

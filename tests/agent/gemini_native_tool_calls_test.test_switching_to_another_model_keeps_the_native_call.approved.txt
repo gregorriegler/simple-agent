@@ -8,13 +8,11 @@ Agent:           tool_result: Agent::tool_call::1 @@ lines 1-1 @@
 Hello world
 @@ end lines 1-1 @@
 Agent:   assistant_responded: done test-model 0
-Agent:        assistant_said: done
 Agent: user_prompt_requested: 
 Agent:         model_changed: test-model other
 Agent: user_prompt_requested: 
 Agent:         user_prompted: what did it say?
 Agent:   assistant_responded: done again capturing-model 0
-Agent:        assistant_said: done again
 Agent: user_prompt_requested: 
 Agent:        agent_finished: 
 Agent:         session_ended: 

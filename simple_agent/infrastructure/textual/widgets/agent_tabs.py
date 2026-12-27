@@ -9,7 +9,6 @@ from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    AssistantSaidEvent,
     AssistantThoughtEvent,
     ConversationClearedEvent,
     ErrorEvent,
@@ -199,8 +198,6 @@ class AgentTabs(ContentSwitcher):
             workspace.mark_running()
             self._show_agents_in_trees()
             workspace.add_user_message(event.input_text)
-        elif isinstance(event, AssistantSaidEvent):
-            workspace.add_assistant_message(event.message)
         elif isinstance(event, AssistantThoughtEvent):
             workspace.on_thought(event.thought)
         elif isinstance(event, ToolCalledEvent):
@@ -234,6 +231,8 @@ class AgentTabs(ContentSwitcher):
                 model=event.model,
                 token_usage=share_of_context(event.model, event.input_tokens),
             )
+            if event.response:
+                workspace.add_assistant_message(event.response)
         elif isinstance(event, ModelChangedEvent):
             workspace.header.show(model=event.new_model)
         elif isinstance(event, AgentChangedEvent):
