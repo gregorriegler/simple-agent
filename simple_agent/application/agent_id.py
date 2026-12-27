@@ -94,8 +94,19 @@ class AgentId:
 class AgentIdSuffixer:
     def __init__(self):
         self._counts: dict[AgentId, int] = {}
+        self._taken: set[AgentId] = set()
+
+    def take(self, agent_id: AgentId) -> None:
+        """The id is in use already and is not given out again."""
+        self._taken.add(agent_id)
 
     def suffix(self, base_id: AgentId) -> str:
+        suffix = self._next_suffix(base_id)
+        while base_id.with_suffix(suffix) in self._taken:
+            suffix = self._next_suffix(base_id)
+        return suffix
+
+    def _next_suffix(self, base_id: AgentId) -> str:
         count = self._counts.get(base_id, 0) + 1
         self._counts[base_id] = count
         return "" if count == 1 else f"-{count}"

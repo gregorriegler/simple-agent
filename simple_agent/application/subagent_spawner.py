@@ -50,6 +50,7 @@ class SubagentSpawner:
     def resume(
         self, agent_id: AgentId, agent_type: AgentType, on_complete: OnComplete
     ) -> None:
+        self._suffixer.take(agent_id)
         agent = self._agent_factory.create_agent_from_history(
             agent_id, agent_type, on_complete
         )

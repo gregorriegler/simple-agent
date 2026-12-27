@@ -15,6 +15,7 @@ from simple_agent.application.events import (
 )
 from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.llm_stub import create_llm_stub
+from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.report_to_parent import ReportToParent
 from tests.creation import create_agent_factory
 from tests.event_handlers import Call
@@ -181,6 +182,28 @@ async def test_a_new_spawner_for_the_same_parent_keeps_counting_the_subagents():
         await spawn(AgentType("coding"), "do the sub task", True).result()
 
     assert started == [AgentId("Agent/Coding"), AgentId("Agent/Coding-2")]
+
+
+@pytest.mark.parametrize("resumed", ["Agent/Coding", "Agent/Coding-2"])
+async def test_a_new_subagent_never_gets_the_id_of_a_resumed_one(resumed):
+    event_bus = SimpleEventBus()
+    started = []
+    event_bus.subscribe(AgentStartedEvent, Call(lambda e: started.append(e.agent_id)))
+    inboxes = AgentInboxes()
+    llm = create_llm_stub([complete_task("done")])
+    spawn = _factory(FixedLLMProvider(llm), inboxes, event_bus).create_spawner(
+        AgentId("Agent")
+    )
+
+    spawn.resume(AgentId(resumed), AgentType("coding"), OnComplete.CLOSE)
+    for _ in range(2):
+        spawn(AgentType("coding"), "do the sub task", True)
+    await asyncio.sleep(0)
+    inboxes.close()
+    await asyncio.gather(*_other_tasks(), return_exceptions=True)
+
+    assert len(started) == 3
+    assert len(set(started)) == 3, f"an id was given twice: {started}"
 
 
 def _factory(llm_provider, inboxes=None, event_bus=None) -> AgentFactory:
