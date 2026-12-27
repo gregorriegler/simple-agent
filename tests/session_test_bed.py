@@ -43,7 +43,6 @@ from tests.inboxes_stub import ScriptedInboxes
 from tests.system_prompt_generator_test import GroundRulesStub
 from tests.test_helpers import (
     EmbeddedContentStub,
-    create_session_args,
 )
 from tests.test_tool_library import ToolLibraryFactoryStub
 from tests.tool_calls import complete_task
@@ -347,9 +346,7 @@ name: Orchestrator
         agent_task_manager.start_task(
             root_agent_id,
             session.run_async(
-                create_session_args(
-                    self._continue_session, start_message=self._start_message
-                )
+                self._continue_session, start_message=self._start_message
             ),
         )
 

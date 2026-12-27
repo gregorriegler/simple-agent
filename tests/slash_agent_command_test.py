@@ -14,7 +14,6 @@ from tests.creation import EmptyToolLibrary
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.inboxes_stub import ScriptedInboxes
-from tests.test_helpers import create_session_args
 
 pytestmark = pytest.mark.asyncio
 
@@ -78,7 +77,7 @@ model: new-model
         llm_provider=llm_provider,
     )
 
-    await session.run_async(create_session_args(False, start_message="Start"))
+    await session.run_async(start_message="Start")
 
     responses = [
         event.response for event in event_spy.get_events(AssistantRespondedEvent)

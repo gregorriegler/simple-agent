@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from dataclasses import dataclass
 
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
@@ -14,16 +13,6 @@ from simple_agent.application.inboxes import Inboxes
 from simple_agent.application.observation import Observation
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.report_to_parent import ReportToParent
-
-
-@dataclass
-class SessionArgs:
-    continue_session: bool = False
-    start_message: str | None = None
-    show_system_prompt: bool = False
-    stub_llm: bool = False
-    non_interactive: bool = False
-    agent: str | None = None
 
 
 class Session:
@@ -59,14 +48,15 @@ class Session:
 
     async def run_async(
         self,
-        args: SessionArgs,
+        continue_session: bool = False,
+        start_message: str | None = None,
     ):
         self._event_bus.publish(
-            SessionStartedEvent(self._starting_agent_id, args.continue_session)
+            SessionStartedEvent(self._starting_agent_id, continue_session)
         )
 
         unfinished_subagents = []
-        if args.continue_session:
+        if continue_session:
             history_replayer = HistoryReplayer(self._history_display, self._event_store)
             unfinished_subagents = await history_replayer.replay_all_agents_async(
                 self._starting_agent_id
@@ -75,8 +65,8 @@ class Session:
         if self._on_replay_complete:
             self._on_replay_complete()
 
-        self._agent_factory.create_inbox(self._starting_agent_id, args.start_message)
-        if args.continue_session:
+        self._agent_factory.create_inbox(self._starting_agent_id, start_message)
+        if continue_session:
             agent = self._agent_factory.create_agent_from_history(
                 self._starting_agent_id,
                 self._starting_agent_type,

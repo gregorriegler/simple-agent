@@ -10,7 +10,6 @@ from simple_agent.application.llm import (
     UserMessage,
 )
 from tests.inboxes_stub import ScriptedInboxes
-from tests.test_helpers import create_session_args
 
 
 class MockLLM(LLM):
@@ -61,7 +60,7 @@ async def test_model_switching_uses_new_llm_instance(create_session):
     )
 
     # Run
-    await session.run_async(create_session_args(False, start_message="Start"))
+    await session.run_async(start_message="Start")
 
     # Verify
     default_llm = llm_provider.llms.get("default")

@@ -16,8 +16,9 @@ from simple_agent.application.events import UserPromptRequestedEvent
 from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.llm_stub import StubLLMProvider
 from simple_agent.application.observation import Observation
-from simple_agent.application.session import Session, SessionArgs
+from simple_agent.application.session import Session
 from simple_agent.infrastructure.agent_library import create_agent_library
+from simple_agent.infrastructure.command_line_args import CommandLineArgs
 from simple_agent.infrastructure.configuration import get_starting_agent
 from simple_agent.infrastructure.event_logger import EventLogger
 from simple_agent.infrastructure.file_event_store import FileEventStore
@@ -176,7 +177,7 @@ async def _run_main(
     async def run_session():
         if args.continue_session:
             textual_app.begin_replay()
-        await session.run_async(args)
+        await session.run_async(args.continue_session, args.start_message)
 
     return await run_strategy.run(textual_app, run_session)
 
@@ -223,7 +224,7 @@ def print_system_prompt_command(user_config, cwd, args):
     return
 
 
-def parse_args(argv=None) -> SessionArgs:
+def parse_args(argv=None) -> CommandLineArgs:
     parser = argparse.ArgumentParser(description="Simple Agent")
     parser.add_argument(
         "-a", "--agent", action="store", type=str, help="Defines the starting agent"
@@ -246,7 +247,7 @@ def parse_args(argv=None) -> SessionArgs:
     parser.add_argument("--stub", action="store_true", help="Use LLM stub for testing")
     parser.add_argument("message", nargs="*", help="Message to send to the agent")
     parsed = parser.parse_args(argv)
-    return SessionArgs(
+    return CommandLineArgs(
         continue_session=bool(getattr(parsed, "continue")),
         start_message=build_start_message(parsed.message),
         show_system_prompt=bool(parsed.system_prompt),

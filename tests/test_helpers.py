@@ -6,7 +6,6 @@ from approvaltests.scrubbers.scrubbers import combine_scrubbers, create_regex_sc
 
 from simple_agent.application.embedded_content import EmbeddedContent
 from simple_agent.application.project_tree import ProjectTree
-from simple_agent.application.session import SessionArgs
 from simple_agent.application.system_prompt import AgentPrompt
 from simple_agent.application.tool_library import ToolCall
 from tests.transcript import describe_call
@@ -148,15 +147,6 @@ async def verify_tool(library, call: ToolCall):
     verify(
         f"Command:\n{describe_call(call)}\n\nResult:\n{result}",
         options=Options().with_scrubber(all_scrubbers()),
-    )
-
-
-def create_session_args(
-    continue_session: bool, start_message: str | None = None
-) -> SessionArgs:
-    return SessionArgs(
-        continue_session=continue_session,
-        start_message=start_message,
     )
 
 

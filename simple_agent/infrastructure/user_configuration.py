@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Self
 
 from simple_agent.application.agent_type import AgentType
-from simple_agent.application.session import SessionArgs
+from simple_agent.infrastructure.command_line_args import CommandLineArgs
 from simple_agent.infrastructure.env_file import load_env_files
 from simple_agent.infrastructure.model_config import ModelsRegistry
 
@@ -19,7 +19,7 @@ class ConfigurationError(Exception):
 
 class UserConfiguration:
     @classmethod
-    def create_from_args(cls, args: SessionArgs, cwd: str) -> Self:
+    def create_from_args(cls, args: CommandLineArgs, cwd: str) -> Self:
         if args.stub_llm:
             return cls.create_stub()
         return cls.load_from_config_file(cwd)
