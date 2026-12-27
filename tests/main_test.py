@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 import pytest
 
+from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.events import AgentStartedEvent
 from simple_agent.application.llm_stub import StubLLMProvider
@@ -39,6 +40,22 @@ def test_print_system_prompt_command_outputs_prompt(capsys, tmp_path):
     assert "You are a Software Engineer" in capsys.readouterr().out
 
 
+def test_print_system_prompt_command_prints_the_chosen_agent(capsys, tmp_path):
+    (tmp_path / "custom.agent.md").write_text(
+        "---\nname: Custom\n---\nI am custom.", encoding="utf-8"
+    )
+    (tmp_path / "other.agent.md").write_text(
+        "---\nname: Other\n---\nI am other.", encoding="utf-8"
+    )
+    user_config = UserConfiguration(
+        {"agents": {"path": str(tmp_path), "start": "other"}}, str(tmp_path)
+    )
+
+    print_system_prompt_command(user_config, str(tmp_path), SessionArgs(agent="custom"))
+
+    assert "I am custom." in capsys.readouterr().out
+
+
 def test_main_handles_configuration_error_gracefully(capsys):
     with patch(
         "simple_agent.main._run_main", side_effect=ConfigurationError("Missing API key")
@@ -66,3 +83,4 @@ async def test_main_starts_the_agent_chosen_on_the_command_line(monkeypatch, tmp
     events = FileEventStore(storage).load_all_events()
     started = next(e for e in events if isinstance(e, AgentStartedEvent))
     assert started.agent_type == AgentType("code-review")
+    assert started.agent_id == AgentId("Code Review")
