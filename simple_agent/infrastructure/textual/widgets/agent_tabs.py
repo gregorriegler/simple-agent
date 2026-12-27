@@ -26,7 +26,7 @@ from simple_agent.application.events import (
 from simple_agent.application.on_complete import OnComplete
 from simple_agent.application.tool_library import ToolDeclarations, call_header
 from simple_agent.infrastructure.textual.widgets.agent_header import share_of_context
-from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree, Lifecycle
+from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree
 from simple_agent.infrastructure.textual.widgets.agent_workspace import AgentWorkspace
 
 logger = logging.getLogger(__name__)
@@ -50,8 +50,6 @@ class AgentTabs(ContentSwitcher):
         self._declarations = declarations
         self._root_agent_id = root_agent_id
         self._agent_workspaces: dict[AgentId, AgentWorkspace] = {}
-        self._agent_lifecycles: dict[AgentId, Lifecycle] = {}
-        self._agents_fed_by_others: set[AgentId] = set()
         self._replaying = False
 
     def on_mount(self) -> None:
@@ -113,8 +111,6 @@ class AgentTabs(ContentSwitcher):
             else:
                 self.activate_tab(self._root_agent_id)
         self.get_child_by_id(tab_id).remove()
-        self._agent_lifecycles.pop(agent_id, None)
-        self._agents_fed_by_others.discard(agent_id)
         self._agent_workspaces.pop(agent_id, None)
         self._show_agents_in_trees()
 
@@ -123,18 +119,12 @@ class AgentTabs(ContentSwitcher):
             agent_id: workspace.header.agent_name
             for agent_id, workspace in self._agent_workspaces.items()
         }
+        lifecycles = {
+            agent_id: workspace.lifecycle
+            for agent_id, workspace in self._agent_workspaces.items()
+        }
         for workspace in self._agent_workspaces.values():
-            workspace.agent_tree.show_agents(names, self._agent_lifecycles)
-
-    def _mark(self, agent_id: AgentId, lifecycle: Lifecycle) -> None:
-        self._agent_lifecycles[agent_id] = lifecycle
-        self._show_agents_in_trees()
-
-    def _mark_awaiting_input(self, agent_id: AgentId) -> None:
-        if agent_id in self._agents_fed_by_others:
-            self._mark(agent_id, Lifecycle.IDLE)
-        else:
-            self._mark(agent_id, Lifecycle.WAITING)
+            workspace.agent_tree.show_agents(names, lifecycles)
 
     def on_agent_tree_agent_selected(self, event: AgentTree.AgentSelected) -> None:
         self.activate_tab(event.agent_id)
@@ -179,9 +169,11 @@ class AgentTabs(ContentSwitcher):
         if agent_id is None:
             return
         if isinstance(event, AgentStartedEvent):
-            if event.on_complete is OnComplete.STOP_AND_WAIT:
-                self._agents_fed_by_others.add(agent_id)
-            self._ensure_agent_tab_exists(agent_id, event.agent_name, event.model)
+            workspace = self._ensure_agent_tab_exists(
+                agent_id, event.agent_name, event.model
+            )
+            if workspace and event.on_complete is OnComplete.STOP_AND_WAIT:
+                workspace.fed_by_others = True
             if self._awaits_human_review(agent_id, event):
                 self.activate_tab(agent_id)
         elif isinstance(event, SessionEndedEvent):
@@ -204,7 +196,8 @@ class AgentTabs(ContentSwitcher):
             workspace.clear()
             workspace.header.show(token_usage="")
         elif isinstance(event, UserPromptedEvent):
-            self._mark(agent_id, Lifecycle.RUNNING)
+            workspace.mark_running()
+            self._show_agents_in_trees()
             workspace.add_user_message(event.input_text)
         elif isinstance(event, AssistantSaidEvent):
             workspace.add_assistant_message(event.message)
@@ -228,7 +221,8 @@ class AgentTabs(ContentSwitcher):
                 else "Starting new session"
             )
         elif isinstance(event, UserPromptRequestedEvent):
-            self._mark_awaiting_input(agent_id)
+            workspace.mark_awaiting_input()
+            self._show_agents_in_trees()
             ends = "quit" if agent_id == self._root_agent_id else "end this subagent"
             workspace.write_message(
                 f"\nWaiting for user input... (empty message to {ends})"
@@ -248,12 +242,13 @@ class AgentTabs(ContentSwitcher):
 
     def _ensure_agent_tab_exists(
         self, agent_id: AgentId, agent_name: str = "", model: str = ""
-    ) -> None:
+    ) -> AgentWorkspace | None:
         if not self.app.is_running:
-            return
+            return None
         workspace = self._agent_workspaces.get(agent_id)
         if workspace is None:
             workspace = self._add_tab(agent_id)
             workspace.header.show(token_usage="0.0%" if model else "")
         workspace.header.show(agent_name=agent_name or None, model=model)
         self._show_agents_in_trees()
+        return workspace

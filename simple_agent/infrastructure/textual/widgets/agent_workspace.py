@@ -10,7 +10,7 @@ from simple_agent.infrastructure.textual.resizable_container import (
 )
 from simple_agent.infrastructure.textual.smart_input import SmartInput
 from simple_agent.infrastructure.textual.widgets.agent_header import AgentHeader
-from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree
+from simple_agent.infrastructure.textual.widgets.agent_tree import AgentTree, Lifecycle
 from simple_agent.infrastructure.textual.widgets.todo_view import TodoView
 from simple_agent.infrastructure.textual.widgets.tool_log import ToolLog
 
@@ -32,6 +32,8 @@ class AgentWorkspace(Vertical):
         **kwargs,
     ):
         self.agent_id = agent_id
+        self.lifecycle = Lifecycle.RUNNING
+        self.fed_by_others = False
         self.agent_tree = AgentTree(agent_id, classes="left-panel-top")
         self.todo_view = TodoView(
             agent_id,
@@ -59,6 +61,12 @@ class AgentWorkspace(Vertical):
         self.smart_input = SmartInput(provider=suggestion_provider, id="user-input")
 
         super().__init__(self.split_view, self.smart_input, **kwargs)
+
+    def mark_running(self) -> None:
+        self.lifecycle = Lifecycle.RUNNING
+
+    def mark_awaiting_input(self) -> None:
+        self.lifecycle = Lifecycle.IDLE if self.fed_by_others else Lifecycle.WAITING
 
     def begin_replay(self) -> None:
         self.tool_log.begin_replay()
