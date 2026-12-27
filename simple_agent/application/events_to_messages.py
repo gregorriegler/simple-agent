@@ -4,7 +4,7 @@ from simple_agent.application.agent_id import AgentId
 from simple_agent.application.events import (
     AgentEvent,
     AssistantRespondedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ToolResultEvent,
     UserPromptedEvent,
 )
@@ -32,7 +32,7 @@ def events_to_messages(events: Sequence[AgentEvent], agent_id: AgentId) -> Messa
             call = unanswered.pop(event.call_id, None)
             if call is not None and event.result is not None:
                 messages.tool_result(call, event.result.message)
-        elif isinstance(event, SessionClearedEvent):
+        elif isinstance(event, ConversationClearedEvent):
             unanswered.clear()
             messages.clear()
 

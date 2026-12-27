@@ -1,7 +1,7 @@
 import pytest
 
 from simple_agent.application.agent_id import AgentId
-from simple_agent.application.events import SessionClearedEvent
+from simple_agent.application.events import ConversationClearedEvent
 from simple_agent.infrastructure.textual.textual_app import TextualApp
 from simple_agent.infrastructure.textual.textual_messages import DomainEventMessage
 from simple_agent.infrastructure.textual.widgets.todo_view import TodoView
@@ -9,7 +9,7 @@ from tests.infrastructure.textual.test_utils import MockUserInput
 
 
 @pytest.mark.asyncio
-async def test_session_cleared_clears_todos():
+async def test_conversation_cleared_clears_todos():
     agent_id = AgentId("Agent")
     app = TextualApp(MockUserInput(), agent_id)
 
@@ -19,8 +19,10 @@ async def test_session_cleared_clears_todos():
         todo_view.update("Some todos")
         assert todo_view.has_content
 
-        # Trigger SessionClearedEvent
-        app.on_domain_event_message(DomainEventMessage(SessionClearedEvent(agent_id)))
+        # Trigger ConversationClearedEvent
+        app.on_domain_event_message(
+            DomainEventMessage(ConversationClearedEvent(agent_id))
+        )
         await pilot.pause()
 
         # Verify content is cleared

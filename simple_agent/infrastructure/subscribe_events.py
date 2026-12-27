@@ -8,9 +8,9 @@ from simple_agent.application.events import (
     AssistantRespondedEvent,
     AssistantSaidEvent,
     AssistantThoughtEvent,
+    ConversationClearedEvent,
     ErrorEvent,
     ModelChangedEvent,
-    SessionClearedEvent,
     SessionEndedEvent,
     SessionInterruptedEvent,
     SessionStartedEvent,
@@ -47,7 +47,7 @@ DISPLAYED_EVENTS = (
     AgentStartedEvent,
     SessionStartedEvent,
     UserPromptRequestedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     UserPromptedEvent,
     AssistantSaidEvent,
     AssistantRespondedEvent,
@@ -73,7 +73,7 @@ PERSISTED_EVENTS = (
     ToolCancelledEvent,
     AgentStartedEvent,
     AgentFinishedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ModelChangedEvent,
     AgentChangedEvent,
     SessionInterruptedEvent,
@@ -94,7 +94,7 @@ class CleanupClearedAgent:
     def __init__(self, agent_state_cleanup: FileSystemAgentStateCleanup):
         self._agent_state_cleanup = agent_state_cleanup
 
-    def handle(self, event: SessionClearedEvent) -> None:
+    def handle(self, event: ConversationClearedEvent) -> None:
         if event.agent_id:
             self._agent_state_cleanup.cleanup_for_agent(event.agent_id)
 
@@ -119,7 +119,7 @@ class RotateSession:
     def __init__(self, session: SessionStorage):
         self._session = session
 
-    def handle(self, event: SessionClearedEvent) -> None:
+    def handle(self, event: ConversationClearedEvent) -> None:
         if event.agent_id and event.agent_id.has_parent():
             return
         self._session.rotate()
@@ -137,7 +137,9 @@ def subscribe_events(
     event_bus.subscribe(
         AgentFinishedEvent, CleanupFinishedSubagent(agent_state_cleanup)
     )
-    event_bus.subscribe(SessionClearedEvent, CleanupClearedAgent(agent_state_cleanup))
+    event_bus.subscribe(
+        ConversationClearedEvent, CleanupClearedAgent(agent_state_cleanup)
+    )
 
     if app:
         post_to_app = PostToApp(app)
@@ -157,4 +159,4 @@ def subscribe_persistence(
     if session is not None:
         # Once the main agent is cleared it continues as a fresh session, so
         # nothing before the clear is replayed or resumed.
-        event_bus.subscribe(SessionClearedEvent, RotateSession(session))
+        event_bus.subscribe(ConversationClearedEvent, RotateSession(session))

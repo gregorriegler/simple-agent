@@ -3,7 +3,7 @@ from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantRespondedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ToolResultEvent,
     UserPromptedEvent,
 )
@@ -86,7 +86,7 @@ class TestFileEventStore:
                 result=SingleToolResult(message="result"),
             )
         )
-        store.persist(SessionClearedEvent(agent_id=agent_id))
+        store.persist(ConversationClearedEvent(agent_id=agent_id))
 
         events = store.load_all_events()
 
@@ -96,7 +96,7 @@ class TestFileEventStore:
         assert isinstance(events[2], AgentStartedEvent)
         assert isinstance(events[3], AgentFinishedEvent)
         assert isinstance(events[4], ToolResultEvent)
-        assert isinstance(events[5], SessionClearedEvent)
+        assert isinstance(events[5], ConversationClearedEvent)
 
     def test_handles_corrupted_lines_gracefully(self, tmp_path):
         store = FileEventStore(tmp_path)

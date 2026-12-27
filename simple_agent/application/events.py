@@ -63,8 +63,8 @@ class SessionInterruptedEvent(AgentEvent):
 
 
 @dataclass
-class SessionClearedEvent(AgentEvent):
-    event_name: ClassVar[str] = "session_cleared"
+class ConversationClearedEvent(AgentEvent):
+    event_name: ClassVar[str] = "conversation_cleared"
 
 
 @dataclass

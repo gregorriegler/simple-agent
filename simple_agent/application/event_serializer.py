@@ -8,9 +8,9 @@ from simple_agent.application.events import (
     AssistantRespondedEvent,
     AssistantSaidEvent,
     AssistantThoughtEvent,
+    ConversationClearedEvent,
     ErrorEvent,
     ModelChangedEvent,
-    SessionClearedEvent,
     SessionInterruptedEvent,
     SessionStartedEvent,
     ToolCalledEvent,
@@ -105,9 +105,9 @@ class EventSerializer:
                 "agent_id": agent_id_raw,
                 "call_id": event.call_id,
             }
-        elif isinstance(event, SessionClearedEvent):
+        elif isinstance(event, ConversationClearedEvent):
             return {
-                "type": "SessionClearedEvent",
+                "type": "ConversationClearedEvent",
                 "agent_id": agent_id_raw,
             }
         elif isinstance(event, SessionStartedEvent):
@@ -217,8 +217,8 @@ class EventSerializer:
                 agent_id=agent_id,
                 call_id=data.get("call_id", ""),
             )
-        elif event_type == "SessionClearedEvent":
-            return SessionClearedEvent(agent_id=agent_id)
+        elif event_type == "ConversationClearedEvent":
+            return ConversationClearedEvent(agent_id=agent_id)
         elif event_type == "SessionStartedEvent":
             return SessionStartedEvent(
                 agent_id=agent_id,

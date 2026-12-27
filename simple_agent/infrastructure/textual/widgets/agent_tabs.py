@@ -11,9 +11,9 @@ from simple_agent.application.events import (
     AssistantRespondedEvent,
     AssistantSaidEvent,
     AssistantThoughtEvent,
+    ConversationClearedEvent,
     ErrorEvent,
     ModelChangedEvent,
-    SessionClearedEvent,
     SessionEndedEvent,
     SessionInterruptedEvent,
     SessionStartedEvent,
@@ -214,7 +214,7 @@ class AgentTabs(ContentSwitcher):
             self._ensure_agent_tab_exists(agent_id, event.agent_name, event.model)
             if self._awaits_human_review(agent_id, event):
                 self.activate_tab(agent_id)
-        elif isinstance(event, SessionClearedEvent):
+        elif isinstance(event, ConversationClearedEvent):
             workspace = self._agent_workspaces.get(str(agent_id))
             if workspace:
                 workspace.clear()

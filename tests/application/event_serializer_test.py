@@ -8,8 +8,8 @@ from simple_agent.application.events import (
     AgentStartedEvent,
     AssistantRespondedEvent,
     AssistantThoughtEvent,
+    ConversationClearedEvent,
     ModelChangedEvent,
-    SessionClearedEvent,
     ToolCalledEvent,
     ToolResultEvent,
     UserPromptedEvent,
@@ -226,25 +226,25 @@ class TestEventSerializer:
         assert result.result.display_language == "python"
         assert result.result.success is True
 
-    def test_serialize_session_cleared_event(self):
-        event = SessionClearedEvent(agent_id=AgentId("Agent"))
+    def test_serialize_conversation_cleared_event(self):
+        event = ConversationClearedEvent(agent_id=AgentId("Agent"))
 
         result = EventSerializer.to_dict(event)
 
         assert result == {
-            "type": "SessionClearedEvent",
+            "type": "ConversationClearedEvent",
             "agent_id": "Agent",
         }
 
-    def test_deserialize_session_cleared_event(self):
+    def test_deserialize_conversation_cleared_event(self):
         data = {
-            "type": "SessionClearedEvent",
+            "type": "ConversationClearedEvent",
             "agent_id": "Agent",
         }
 
         result = EventSerializer.from_dict(data)
 
-        assert isinstance(result, SessionClearedEvent)
+        assert isinstance(result, ConversationClearedEvent)
         assert result.agent_id == AgentId("Agent")
 
     def test_serialize_model_changed_event(self):
@@ -299,7 +299,7 @@ class TestEventSerializer:
                 call_id="call-1",
                 result=SingleToolResult(message="result"),
             ),
-            SessionClearedEvent(agent_id=AgentId("Agent")),
+            ConversationClearedEvent(agent_id=AgentId("Agent")),
             ModelChangedEvent(
                 agent_id=AgentId("Agent"), old_model="old", new_model="new"
             ),

@@ -5,7 +5,7 @@ from simple_agent.application.agent_type import AgentType
 from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     SessionEndedEvent,
     UserPromptedEvent,
     UserPromptRequestedEvent,
@@ -31,7 +31,7 @@ async def test_slash_clear_command_in_full_session():
     assert "user: After clear" in messages
     assert "assistant: Response after clear" in messages
     assert "Initial message" not in messages, "Messages before /clear should be cleared"
-    result.events.assert_occured(SessionClearedEvent, times=1)
+    result.events.assert_occured(ConversationClearedEvent, times=1)
 
 
 async def test_consecutive_clear_commands():
@@ -44,7 +44,7 @@ async def test_consecutive_clear_commands():
     result = await session.run()
 
     result.events.assert_occured(UserPromptRequestedEvent, times=4)
-    result.events.assert_occured(SessionClearedEvent, times=2)
+    result.events.assert_occured(ConversationClearedEvent, times=2)
     messages = result.current_messages(AgentId("Agent"))
     assert "/clear" not in messages, "/clear should not be sent to LLM"
     assert "After clears" in messages
@@ -81,7 +81,7 @@ async def test_slash_clear_command_closes_open_observers(tmp_path, monkeypatch):
 
     observer_id = AgentId("Agent/Naming")
     result.assert_events_occured(
-        SessionClearedEvent(AgentId("Agent")),
+        ConversationClearedEvent(AgentId("Agent")),
         SessionEndedEvent(observer_id),
         AgentFinishedEvent(observer_id),
     )
@@ -114,7 +114,7 @@ async def test_slash_clear_command_closes_resumed_observers():
     result = await session.run()
 
     result.assert_events_occured(
-        SessionClearedEvent(parent_id),
+        ConversationClearedEvent(parent_id),
         SessionEndedEvent(observer_id),
         AgentFinishedEvent(observer_id),
     )

@@ -6,7 +6,7 @@ from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.events import (
     AgentFinishedEvent,
     CheckpointReachedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ToolCalledEvent,
 )
 from simple_agent.application.inbox import Inbox
@@ -161,7 +161,7 @@ async def test_a_finished_agent_is_no_longer_observed():
     assert event_bus._handlers == {
         CheckpointReachedEvent: [],
         AgentFinishedEvent: [],
-        SessionClearedEvent: [],
+        ConversationClearedEvent: [],
         ToolCalledEvent: [],
     }
 
@@ -173,7 +173,7 @@ async def test_observers_are_closed_when_the_session_is_cleared():
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
-    event_bus.publish(SessionClearedEvent(AGENT))
+    event_bus.publish(ConversationClearedEvent(AGENT))
 
     assert factory.created[0].closed
 
@@ -186,7 +186,7 @@ async def test_observers_are_recreated_after_the_session_is_cleared():
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
-    event_bus.publish(SessionClearedEvent(AGENT))
+    event_bus.publish(ConversationClearedEvent(AGENT))
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
@@ -275,7 +275,7 @@ async def test_a_resumed_observer_is_closed_when_the_session_is_cleared():
     observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
 
     observers.resume(AgentId("Agent/Naming"), AgentType("naming"))
-    event_bus.publish(SessionClearedEvent(AGENT))
+    event_bus.publish(ConversationClearedEvent(AGENT))
 
     assert factory.created[0].closed
 

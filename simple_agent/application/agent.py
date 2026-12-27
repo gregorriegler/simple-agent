@@ -15,9 +15,9 @@ from .events import (
     AssistantRespondedEvent,
     AssistantSaidEvent,
     AssistantThoughtEvent,
+    ConversationClearedEvent,
     ErrorEvent,
     ModelChangedEvent,
-    SessionClearedEvent,
     SessionEndedEvent,
     SessionInterruptedEvent,
     UserPromptedEvent,
@@ -172,7 +172,7 @@ class Agent(SlashCommandVisitor):
 
     async def clear_conversation(self, command: ClearCommand) -> None:
         self.context.clear()
-        self.event_bus.publish(SessionClearedEvent(self.agent_id))
+        self.event_bus.publish(ConversationClearedEvent(self.agent_id))
 
     async def change_model(self, command: ModelCommand) -> None:
         old_model = self.brain.llm.model

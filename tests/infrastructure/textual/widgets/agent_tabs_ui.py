@@ -7,7 +7,7 @@ from simple_agent.application.events import (
     AgentFinishedEvent,
     AgentStartedEvent,
     AssistantSaidEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     UserPromptedEvent,
     UserPromptRequestedEvent,
 )
@@ -75,7 +75,7 @@ class AgentTabsUi:
         await self._pilot.pause()
 
     async def clear(self, agent: str) -> None:
-        self._tabs.handle_event(SessionClearedEvent(AgentId(agent)))
+        self._tabs.handle_event(ConversationClearedEvent(AgentId(agent)))
         await self._pilot.pause()
 
     async def next_tab(self) -> None:

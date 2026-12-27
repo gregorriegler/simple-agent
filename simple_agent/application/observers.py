@@ -8,7 +8,7 @@ from .event_bus import EventBus
 from .events import (
     AgentFinishedEvent,
     CheckpointReachedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ToolCalledEvent,
 )
 from .inbox import Inbox
@@ -18,7 +18,7 @@ SUGGEST_TOOL = "suggest"
 HANDLED_EVENTS = (
     CheckpointReachedEvent,
     AgentFinishedEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ToolCalledEvent,
 )
 
@@ -67,7 +67,7 @@ class Observers:
         self,
         event: CheckpointReachedEvent
         | AgentFinishedEvent
-        | SessionClearedEvent
+        | ConversationClearedEvent
         | ToolCalledEvent,
     ) -> None:
         match event:
@@ -75,7 +75,7 @@ class Observers:
                 self._observe(event)
             case AgentFinishedEvent():
                 self._finish(event)
-            case SessionClearedEvent():
+            case ConversationClearedEvent():
                 self._close(event)
             case ToolCalledEvent():
                 self._deliver(event)
@@ -105,7 +105,7 @@ class Observers:
                     f"💡 Suggestion from the {name} observer:\n{str(event.call.named_arguments.get('suggestion', '')).strip()}"
                 )
 
-    def _close(self, event: AgentFinishedEvent | SessionClearedEvent) -> None:
+    def _close(self, event: AgentFinishedEvent | ConversationClearedEvent) -> None:
         if event.agent_id != self._agent_id:
             return
         for observer in self._observers.values():

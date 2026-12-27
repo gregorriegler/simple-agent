@@ -5,7 +5,7 @@ from simple_agent.application.events import (
     AssistantRespondedEvent,
     AssistantSaidEvent,
     AssistantThoughtEvent,
-    SessionClearedEvent,
+    ConversationClearedEvent,
     ToolCalledEvent,
     ToolCancelledEvent,
     ToolResultEvent,
@@ -62,12 +62,12 @@ class TestEventsToMessages:
 
         assert messages.to_list() == []
 
-    def test_session_cleared_resets_messages(self):
+    def test_conversation_cleared_resets_messages(self):
         agent_id = AgentId("Agent")
         events = [
             UserPromptedEvent(agent_id=agent_id, input_text="First"),
             AssistantRespondedEvent(agent_id=agent_id, response="Response"),
-            SessionClearedEvent(agent_id=agent_id),
+            ConversationClearedEvent(agent_id=agent_id),
             UserPromptedEvent(agent_id=agent_id, input_text="After clear"),
         ]
 
