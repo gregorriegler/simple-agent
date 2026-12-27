@@ -40,7 +40,7 @@ class AgentFactory:
         project_tree: ProjectTree,
         event_store: EventStore,
         agent_task_manager: AgentTaskManager,
-        observation: Observation | None,
+        observation: Observation,
     ):
         self._event_bus = event_bus
         self._tool_library_factory = tool_library_factory
@@ -109,8 +109,7 @@ class AgentFactory:
         inbox = inbox or self.create_inbox(agent_id)
         brain = self._build_chosen_brain(agent_id, definition, inbox, choice)
         messages.seed_system_prompt(brain.system_prompt)
-        if self._observation:
-            self._observation.watch(agent_id, definition, inbox, self)
+        self._observation.watch(agent_id, definition, inbox, self)
 
         return Agent(
             agent_id=agent_id,

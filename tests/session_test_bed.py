@@ -3,7 +3,6 @@ from collections.abc import Sequence
 
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_task_manager import AgentTaskManager
-from simple_agent.application.agent_type import AgentType
 from simple_agent.application.event_bus import SimpleEventBus
 from simple_agent.application.event_store import EventStore, NoOpEventStore
 from simple_agent.application.events import (
@@ -27,23 +26,17 @@ from simple_agent.application.events import (
 from simple_agent.application.events_to_messages import events_to_messages
 from simple_agent.application.llm import ChatMessages, LLMResponse
 from simple_agent.application.llm_stub import StubLLM, StubResponse, create_llm_stub
-from simple_agent.application.observation import Observation
-from simple_agent.application.observer_definition import ObserverDefinition
 from simple_agent.application.session_storage import SessionStorage
 from simple_agent.infrastructure.claude.claude_client import ClaudeClientError
 from simple_agent.infrastructure.file_event_store import FileEventStore
-from simple_agent.infrastructure.file_intents import FileIntents
 from simple_agent.infrastructure.subscribe_events import subscribe_persistence
-from tests.creation import create_session
+from tests.creation import create_observation, create_session
 from tests.event_handlers import Call
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.in_memory_event_store import InMemoryEventStore
 from tests.inboxes_stub import ScriptedInboxes
-from tests.system_prompt_generator_test import GroundRulesStub
-from tests.test_helpers import (
-    EmbeddedContentStub,
-)
+from tests.observer_stubs import OBSERVER_MODEL
 from tests.test_tool_library import ToolLibraryFactoryStub
 from tests.tool_calls import complete_task
 from tests.transcript import describe_call, render_messages, transcript_line
@@ -298,13 +291,8 @@ name: Orchestrator
         root_agent_id = AgentId("Agent")
         agent_task_manager = AgentTaskManager()
         event_store = self._event_store or NoOpEventStore()
-        observation = Observation(
-            event_bus,
-            ObserverLibraryStub(),
-            ChangeReporterStub(self._diffs),
-            agent_task_manager,
-            FileIntents(),
-            inboxes,
+        observation = create_observation(
+            event_bus, agent_task_manager, inboxes, self._diffs
         )
         session = create_session(
             event_bus=event_bus,
@@ -361,19 +349,6 @@ name: Orchestrator
         return SessionTestResult(event_spy)
 
 
-class ChangeReporterStub:
-    def __init__(self, diffs: list[str]):
-        self._diffs = list(diffs)
-
-    async def diff(self) -> str:
-        if len(self._diffs) > 1:
-            return self._diffs.pop(0)
-        return self._diffs[0]
-
-
-OBSERVER_MODEL = "observer-model"
-
-
 class LLMProviderStub:
     def __init__(self, agent_llm, observer_llm):
         self._agent_llm = agent_llm
@@ -384,18 +359,3 @@ class LLMProviderStub:
 
     def get_available_models(self) -> list[str]:
         return [self._agent_llm.model]
-
-
-class ObserverLibraryStub:
-    def read_observer_definition(self, name: str) -> ObserverDefinition:
-        return ObserverDefinition(
-            AgentType(name),
-            f"---\n"
-            f"name: {name.capitalize()}\n"
-            f"tools: [cat]\n"
-            f"model: {OBSERVER_MODEL}\n"
-            f"---\n"
-            f"Watch the {name}.",
-            GroundRulesStub("Test system prompt"),
-            EmbeddedContentStub(),
-        )

@@ -4,6 +4,8 @@ A new constructor parameter needs a default here and nowhere else. Tests reach
 these functions through the fixtures in conftest.py.
 """
 
+from collections.abc import Sequence
+
 from simple_agent.application.agent import Agent, BrainFactory
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
@@ -32,6 +34,7 @@ from simple_agent.infrastructure.file_todos import FileTodos
 from simple_agent.tools.all_tools import AllTools, AllToolsFactory
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
+from tests.observer_stubs import ChangeReporterStub, ObserverLibraryStub
 from tests.test_helpers import DummyProjectTree
 from tests.test_tool_library import FixedLLMProvider
 
@@ -88,6 +91,22 @@ def create_agent(
     )
 
 
+def create_observation(
+    event_bus: EventBus | None = None,
+    agent_task_manager: AgentTaskManager | None = None,
+    inboxes: Inboxes | None = None,
+    diffs: Sequence[str] = ("",),
+) -> Observation:
+    return Observation(
+        event_bus or SimpleEventBus(),
+        ObserverLibraryStub(),
+        ChangeReporterStub(diffs),
+        agent_task_manager or AgentTaskManager(),
+        FileIntents(),
+        inboxes or AgentInboxes(),
+    )
+
+
 def create_agent_factory(
     event_bus: EventBus | None = None,
     tool_library_factory: ToolLibraryFactory | None = None,
@@ -98,18 +117,22 @@ def create_agent_factory(
     agent_task_manager: AgentTaskManager | None = None,
     observation: Observation | None = None,
 ) -> AgentFactory:
+    event_bus = event_bus or SimpleEventBus()
+    inboxes = inboxes or AgentInboxes()
+    agent_task_manager = agent_task_manager or AgentTaskManager()
     return AgentFactory(
-        event_bus=event_bus or SimpleEventBus(),
+        event_bus=event_bus,
         tool_library_factory=tool_library_factory
         or AllToolsFactory(FileIntents(), FileTodos()),
         agent_library=agent_library
         or InMemoryAgentLibrary(agent="---\nname: Agent\n---"),
-        inboxes=inboxes or AgentInboxes(),
+        inboxes=inboxes,
         llm_provider=llm_provider or StubLLMProvider.dummy(),
         project_tree=DummyProjectTree(),
         event_store=event_store or NoOpEventStore(),
-        agent_task_manager=agent_task_manager or AgentTaskManager(),
-        observation=observation,
+        agent_task_manager=agent_task_manager,
+        observation=observation
+        or create_observation(event_bus, agent_task_manager, inboxes),
     )
 
 
@@ -128,6 +151,9 @@ def create_session(
     inboxes = inboxes or AgentInboxes()
     event_store = event_store or NoOpEventStore()
     agent_task_manager = agent_task_manager or AgentTaskManager()
+    observation = observation or create_observation(
+        event_bus, agent_task_manager, inboxes
+    )
     return Session(
         AgentId("Agent"),
         AgentType("agent"),

@@ -9,10 +9,8 @@ from simple_agent.application.events import AgentFinishedEvent
 from simple_agent.application.inbox import Inbox
 from simple_agent.application.inboxes import AgentInboxes
 from simple_agent.application.llm import Messages
-from simple_agent.application.observation import Observation
 from simple_agent.application.observer_spawner import ObserverSpawner
-from tests.application.observers_test import ChangeReporterStub, IntentsStub
-from tests.session_test_bed import ObserverLibraryStub
+from tests.observer_stubs import ObserverLibraryStub
 from tests.system_prompt_generator_test import GroundRulesStub
 from tests.test_helpers import EmbeddedContentStub
 
@@ -45,17 +43,10 @@ def observed_by(observers: list[str]) -> AgentDefinition:
     )
 
 
-async def test_a_finished_agents_observers_cannot_be_resumed():
+async def test_a_finished_agents_observers_cannot_be_resumed(create_observation):
     event_bus = SimpleEventBus()
     factory = ObserverAgentFactoryStub()
-    observation = Observation(
-        event_bus,
-        ObserverLibraryStub(),
-        ChangeReporterStub(),
-        AgentTaskManager(),
-        IntentsStub(),
-        AgentInboxes(),
-    )
+    observation = create_observation(event_bus)
     observation.watch(AGENT, observed_by(["naming"]), Inbox(), factory)
 
     event_bus.publish(AgentFinishedEvent(AGENT))

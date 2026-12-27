@@ -24,7 +24,7 @@ class Session:
         inboxes: Inboxes,
         event_store: EventStore,
         history_display: EventHandler[AgentEvent],
-        observation: Observation | None,
+        observation: Observation,
         on_replay_complete: Callable[[], None] | None = None,
     ):
         self._starting_agent_id = starting_agent_id
@@ -37,11 +37,6 @@ class Session:
         self._observation = observation
         self._checkpoint_detector = CheckpointDetector(event_bus)
         self._report_to_parent = ReportToParent(event_bus, inboxes)
-
-    def _resumed_as_observer(self, agent_id: AgentId, agent_type: AgentType) -> bool:
-        if not self._observation:
-            return False
-        return self._observation.resume(agent_id, agent_type)
 
     async def run_async(
         self,
@@ -78,7 +73,7 @@ class Session:
         for event in unfinished_subagents:
             if event.agent_id is None or event.agent_type is None:
                 continue
-            if self._resumed_as_observer(event.agent_id, event.agent_type):
+            if self._observation.resume(event.agent_id, event.agent_type):
                 continue
             spawner.resume(event.agent_id, event.agent_type, event.on_complete)
 

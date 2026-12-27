@@ -73,5 +73,10 @@ def create_agent_factory():
 
 
 @pytest.fixture
+def create_observation():
+    return creation.create_observation
+
+
+@pytest.fixture
 def create_session():
     return creation.create_session
