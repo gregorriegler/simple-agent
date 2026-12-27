@@ -1,5 +1,4 @@
 import asyncio
-from typing import Protocol
 
 from .agent_id import AgentId
 from .agent_type import AgentType
@@ -14,6 +13,7 @@ from .events import (
 from .inbox import Inbox
 from .intent import Intents
 from .observer import Observer
+from .observer_spawner import ObserverSpawner
 
 SUGGEST_TOOL = "suggest"
 HANDLED_EVENTS = (
@@ -24,14 +24,6 @@ HANDLED_EVENTS = (
 )
 
 
-class ObserverSpawner(Protocol):
-    def __call__(self, name: str) -> Observer: ...
-
-    def create_from_history(
-        self, agent_id: AgentId, agent_type: AgentType
-    ) -> Observer: ...
-
-
 class Observers:
     def __init__(
         self,
@@ -39,14 +31,14 @@ class Observers:
         agent_id: AgentId,
         names: list[str],
         change_reporter: ChangeReporter,
-        create_observer: ObserverSpawner,
+        spawn_observer: ObserverSpawner,
         inbox: Inbox,
         intents: Intents,
     ):
         self._agent_id = agent_id
         self._names = names
         self._change_reporter = change_reporter
-        self._create_observer = create_observer
+        self._spawn_observer = spawn_observer
         self._inbox = inbox
         self._intents = intents
         self._observers: dict[str, Observer] = {}
@@ -126,12 +118,12 @@ class Observers:
         name = agent_type.raw
         if name not in self._names or name in self._observers:
             return False
-        self._observers[name] = self._create_observer.create_from_history(
+        self._observers[name] = self._spawn_observer.create_from_history(
             agent_id, agent_type
         )
         return True
 
     def _observer(self, name: str) -> Observer:
         if name not in self._observers:
-            self._observers[name] = self._create_observer(name)
+            self._observers[name] = self._spawn_observer(name)
         return self._observers[name]

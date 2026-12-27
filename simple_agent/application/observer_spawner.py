@@ -29,7 +29,7 @@ class ObserverAgentFactory(Protocol):
     def history_of(self, agent_id: AgentId) -> Messages: ...
 
 
-class ObserverFactory:
+class ObserverSpawner:
     def __init__(
         self,
         agent_factory: ObserverAgentFactory,

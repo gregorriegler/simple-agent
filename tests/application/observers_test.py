@@ -44,7 +44,7 @@ class RecordingObserver(Observer):
         self.closed = True
 
 
-class ObserverFactoryStub:
+class ObserverSpawnerStub:
     def __init__(self):
         self.created = []
 
@@ -77,14 +77,14 @@ async def settle():
 
 
 def observers_of(
-    event_bus, names, change_reporter, factory, agent_input=None, intents=None
+    event_bus, names, change_reporter, spawner, agent_input=None, intents=None
 ):
     return Observers(
         event_bus,
         AGENT,
         names,
         change_reporter,
-        factory,
+        spawner,
         agent_input or Inbox(),
         intents or IntentsStub(),
     )
@@ -92,68 +92,68 @@ def observers_of(
 
 async def test_every_observer_of_the_agent_sees_the_diff():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming", "errors"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming", "errors"], ChangeReporterStub(DIFF), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert [observer.name for observer in factory.created] == ["naming", "errors"]
-    assert all(observer.observed == [FENCED_DIFF] for observer in factory.created)
+    assert [observer.name for observer in spawner.created] == ["naming", "errors"]
+    assert all(observer.observed == [FENCED_DIFF] for observer in spawner.created)
 
 
 async def test_observers_stay_with_the_agent_and_are_fed_again():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
+    spawner = ObserverSpawnerStub()
     reporter = ChangeReporterStub(DIFF, "a later diff")
-    observers_of(event_bus, ["naming"], reporter, factory)
+    observers_of(event_bus, ["naming"], reporter, spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert len(factory.created) == 1
-    assert factory.created[0].observed == [FENCED_DIFF, "```diff\na later diff\n```"]
+    assert len(spawner.created) == 1
+    assert spawner.created[0].observed == [FENCED_DIFF, "```diff\na later diff\n```"]
 
 
 async def test_nothing_to_observe_without_changes():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(""), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming"], ChangeReporterStub(""), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert factory.created == []
+    assert spawner.created == []
 
 
 async def test_another_agents_checkpoint_is_not_observed():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AgentId("Other")))
 
-    assert factory.created == []
+    assert spawner.created == []
 
 
 async def test_observers_are_closed_when_the_agent_finishes():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
     event_bus.publish(AgentFinishedEvent(AGENT))
 
-    assert factory.created[0].closed
+    assert spawner.created[0].closed
 
 
 async def test_a_finished_agent_is_no_longer_observed():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF, DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF, DIFF), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
@@ -161,27 +161,27 @@ async def test_a_finished_agent_is_no_longer_observed():
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert len(factory.created) == 1
+    assert len(spawner.created) == 1
     assert event_bus._subscriptions == []
 
 
 async def test_observers_are_closed_when_the_session_is_cleared():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
     event_bus.publish(ConversationClearedEvent(AGENT))
 
-    assert factory.created[0].closed
+    assert spawner.created[0].closed
 
 
 async def test_observers_are_recreated_after_the_session_is_cleared():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
+    spawner = ObserverSpawnerStub()
     reporter = ChangeReporterStub(DIFF, "a later diff")
-    observers_of(event_bus, ["naming"], reporter, factory)
+    observers_of(event_bus, ["naming"], reporter, spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
@@ -189,9 +189,9 @@ async def test_observers_are_recreated_after_the_session_is_cleared():
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert len(factory.created) == 2
-    assert factory.created[0].closed
-    assert not factory.created[1].closed
+    assert len(spawner.created) == 2
+    assert spawner.created[0].closed
+    assert not spawner.created[1].closed
 
 
 def suggest(text):
@@ -200,13 +200,13 @@ def suggest(text):
 
 async def test_what_an_observer_found_reaches_the_agent():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
+    spawner = ObserverSpawnerStub()
     agent_input = Inbox()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory, agent_input)
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner, agent_input)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
-    observer = factory.created[0]
+    observer = spawner.created[0]
     event_bus.publish(
         ToolCalledEvent(
             observer.agent_id, "call-1", suggest("data1.txt should be greeting.txt")
@@ -220,13 +220,13 @@ async def test_what_an_observer_found_reaches_the_agent():
 
 async def test_an_observation_without_a_suggestion_does_not_disturb_the_agent():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
+    spawner = ObserverSpawnerStub()
     agent_input = Inbox()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory, agent_input)
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner, agent_input)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
-    observer = factory.created[0]
+    observer = spawner.created[0]
     event_bus.publish(
         ToolCalledEvent(
             observer.agent_id,
@@ -240,51 +240,51 @@ async def test_an_observation_without_a_suggestion_does_not_disturb_the_agent():
 
 async def test_an_observer_learns_what_the_agent_is_trying_to_do():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
+    spawner = ObserverSpawnerStub()
     observers_of(
         event_bus,
         ["naming"],
         ChangeReporterStub(DIFF),
-        factory,
+        spawner,
         intents=IntentsStub("Store the greeting"),
     )
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert factory.created[0].observed == [
+    assert spawner.created[0].observed == [
         f"Intent: Store the greeting\n\n{FENCED_DIFF}"
     ]
 
 
 async def test_an_observer_sees_the_diff_alone_when_no_intent_was_communicated():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert factory.created[0].observed == [FENCED_DIFF]
+    assert spawner.created[0].observed == [FENCED_DIFF]
 
 
 async def test_a_resumed_observer_is_closed_when_the_session_is_cleared():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     observers.resume(AgentId("Agent/Naming"), AgentType("naming"))
     event_bus.publish(ConversationClearedEvent(AGENT))
 
-    assert factory.created[0].closed
+    assert spawner.created[0].closed
 
 
 async def test_what_a_resumed_observer_found_reaches_the_agent():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
+    spawner = ObserverSpawnerStub()
     agent_input = Inbox()
     observers = observers_of(
-        event_bus, ["naming"], ChangeReporterStub(DIFF), factory, agent_input
+        event_bus, ["naming"], ChangeReporterStub(DIFF), spawner, agent_input
     )
     resumed_id = AgentId("Agent/Naming")
 
@@ -302,23 +302,23 @@ async def test_what_a_resumed_observer_found_reaches_the_agent():
 
 async def test_a_resumed_observer_is_fed_the_next_diff_instead_of_a_second_one():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     observers.resume(AgentId("Agent/Naming"), AgentType("naming"))
     event_bus.publish(CheckpointReachedEvent(AGENT))
     await settle()
 
-    assert len(factory.created) == 1
-    assert factory.created[0].observed == [FENCED_DIFF]
+    assert len(spawner.created) == 1
+    assert spawner.created[0].observed == [FENCED_DIFF]
 
 
 async def test_an_agent_that_this_agent_does_not_observe_with_is_not_resumed():
     event_bus = SimpleEventBus()
-    factory = ObserverFactoryStub()
-    observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), factory)
+    spawner = ObserverSpawnerStub()
+    observers = observers_of(event_bus, ["naming"], ChangeReporterStub(DIFF), spawner)
 
     resumed = observers.resume(AgentId("Agent/Coding"), AgentType("coding"))
 
     assert not resumed
-    assert factory.created == []
+    assert spawner.created == []

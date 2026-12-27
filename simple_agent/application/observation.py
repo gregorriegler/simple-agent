@@ -8,8 +8,8 @@ from .events import AgentFinishedEvent
 from .inbox import Inbox
 from .inboxes import Inboxes
 from .intent import Intents
-from .observer_factory import ObserverAgentFactory, ObserverFactory
 from .observer_library import ObserverLibrary
+from .observer_spawner import ObserverAgentFactory, ObserverSpawner
 from .observers import Observers
 
 
@@ -55,7 +55,7 @@ class Observation:
             agent_id,
             names,
             self._change_reporter,
-            ObserverFactory(
+            ObserverSpawner(
                 agent_factory,
                 self._observer_library,
                 self._agent_task_manager,
