@@ -79,7 +79,6 @@ class AgentFactory:
             subagent = self.create_agent(
                 agent_id,
                 definition,
-                None,
                 context,
                 agent_type,
                 inbox=inbox,
@@ -106,7 +105,6 @@ class AgentFactory:
         return self.create_agent(
             agent_id,
             definition,
-            None,
             context,
             agent_type,
             choice=self.choice_of(agent_id),
@@ -116,14 +114,13 @@ class AgentFactory:
         self,
         agent_id: AgentId,
         definition: AgentDefinition,
-        initial_message: str | None,
         messages: Messages,
         agent_type: AgentType | None = None,
         inbox: Inbox | None = None,
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
         choice: AgentChoice = ORIGINAL_CHOICE,
     ) -> Agent:
-        inbox = inbox or self.create_inbox(agent_id, initial_message)
+        inbox = inbox or self.create_inbox(agent_id)
         brain = self._build_chosen_brain(agent_id, definition, inbox, choice)
         messages.seed_system_prompt(brain.system_prompt)
         if self._observation:

@@ -114,7 +114,6 @@ class Session:
         agent = agent_factory.create_agent(
             self._starting_agent_id,
             agent_definition,
-            None,
             context,
             agent_definition.agent_type,
             inbox=agent_inbox,

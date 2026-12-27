@@ -19,7 +19,6 @@ class ObserverAgentFactory(Protocol):
         self,
         agent_id: AgentId,
         definition: AgentDefinition,
-        initial_message: str | None,
         messages: Messages,
         agent_type: AgentType | None = None,
         inbox: Inbox | None = None,
@@ -84,7 +83,6 @@ class ObserverFactory:
         observer = self._agent_factory.create_agent(
             observer_id,
             definition,
-            None,
             context,
             agent_type,
             inbox=inbox,

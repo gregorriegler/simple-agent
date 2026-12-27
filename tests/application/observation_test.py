@@ -25,9 +25,7 @@ class ObserverAgentFactoryStub:
     def __init__(self):
         self.created = []
 
-    def create_agent(
-        self, agent_id, definition, initial_message, messages, *args, **kwargs
-    ):
+    def create_agent(self, agent_id, definition, messages, *args, **kwargs):
         self.created.append(agent_id)
         return AgentStub()
 
