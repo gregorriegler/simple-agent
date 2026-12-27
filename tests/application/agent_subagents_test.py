@@ -92,6 +92,7 @@ def what_agent_sees(agent_type: str, agents: InMemoryAgentLibrary) -> str:
         project_tree=DummyProjectTree(),
         event_store=NoOpEventStore(),
         agent_task_manager=AgentTaskManager(),
+        observation=None,
     )
     agent_id = AgentId(agent_type)
     factory.build_brain(agent_id, AgentType(agent_type), factory.create_inbox(agent_id))

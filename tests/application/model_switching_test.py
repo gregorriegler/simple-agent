@@ -85,6 +85,7 @@ name: Agent
         DummyProjectTree(),
         event_store=event_store,
         agent_task_manager=agent_task_manager,
+        observation=None,
     )
     session = Session(
         starting_agent_id,
@@ -93,6 +94,7 @@ name: Agent
         agent_factory=agent_factory,
         inboxes=inboxes,
         agent_task_manager=agent_task_manager,
+        observation=None,
         event_store=event_store,
         history_display=EventSpy(),
     )

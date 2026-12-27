@@ -192,6 +192,7 @@ name: Coding
         project_tree=DummyProjectTree(),
         event_store=NoOpEventStore(),
         agent_task_manager=AgentTaskManager(),
+        observation=None,
     )
 
 

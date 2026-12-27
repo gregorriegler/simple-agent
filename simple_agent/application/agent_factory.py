@@ -41,7 +41,7 @@ class AgentFactory:
         project_tree: ProjectTree,
         event_store: EventStore,
         agent_task_manager: AgentTaskManager,
-        observation: Observation | None = None,
+        observation: Observation | None,
     ):
         self._event_bus = event_bus
         self._tool_library_factory = tool_library_factory

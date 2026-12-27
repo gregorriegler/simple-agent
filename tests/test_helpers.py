@@ -38,6 +38,7 @@ def create_all_tools_for_test(tool_keys: list[str] | None = None):
         project_tree=DummyProjectTree(),
         event_store=NoOpEventStore(),
         agent_task_manager=AgentTaskManager(),
+        observation=None,
     )
 
     agent_id = AgentId("Agent")

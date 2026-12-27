@@ -117,6 +117,7 @@ model: new-model
         DummyProjectTree(),
         event_store=event_store,
         agent_task_manager=agent_task_manager,
+        observation=None,
     )
     session = Session(
         AgentId("Agent"),
@@ -127,6 +128,7 @@ model: new-model
         event_store=event_store,
         history_display=EventSpy(),
         agent_task_manager=agent_task_manager,
+        observation=None,
     )
 
     await session.run_async(create_session_args(False, start_message="Start"))

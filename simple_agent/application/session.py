@@ -39,8 +39,8 @@ class Session:
         event_store: EventStore,
         history_display: EventHandler[AgentEvent],
         agent_task_manager: AgentTaskManager,
+        observation: Observation | None,
         on_replay_complete: Callable[[], None] | None = None,
-        observation: Observation | None = None,
     ):
         self._starting_agent_id = starting_agent_id
         self._starting_agent_type = starting_agent_type
