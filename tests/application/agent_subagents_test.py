@@ -2,8 +2,9 @@ from textwrap import dedent
 
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_type import AgentType
+from simple_agent.application.inbox import Inbox
 from simple_agent.application.llm_stub import create_llm_stub
-from tests.creation import create_agent_factory
+from tests.creation import create_brain_factory
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 
 
@@ -75,9 +76,8 @@ class RecordingLLMProvider:
 
 def what_agent_sees(agent_type: str, agents: InMemoryAgentLibrary) -> str:
     llm_provider = RecordingLLMProvider()
-    factory = create_agent_factory(agent_library=agents, llm_provider=llm_provider)
-    agent_id = AgentId(agent_type)
-    factory.build_brain(agent_id, AgentType(agent_type), factory.create_inbox(agent_id))
+    factory = create_brain_factory(agents, llm_provider)
+    factory.build_brain(AgentId(agent_type), AgentType(agent_type), Inbox())
     return print_view(llm_provider.tools)
 
 

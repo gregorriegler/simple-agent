@@ -1,12 +1,12 @@
 import asyncio
 from dataclasses import replace
-from typing import Protocol
 
 from simple_agent.logging_config import get_logger
 
 from .agent_id import AgentId
 from .agent_type import AgentType
 from .brain import Brain
+from .brain_factory import BrainFactory
 from .event_bus import EventBus
 from .events import (
     AgentChangedEvent,
@@ -37,12 +37,6 @@ from .tools_executor import ToolsExecutor
 from .truncation import truncate
 
 logger = get_logger(__name__)
-
-
-class BrainFactory(Protocol):
-    def build_brain(
-        self, agent_id: AgentId, agent_type: AgentType, inbox: Inbox
-    ) -> Brain: ...
 
 
 class Agent(SlashCommandVisitor):

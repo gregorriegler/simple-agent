@@ -6,7 +6,7 @@ these functions through the fixtures in conftest.py.
 
 from collections.abc import Sequence
 
-from simple_agent.application.agent import Agent, BrainFactory
+from simple_agent.application.agent import Agent
 from simple_agent.application.agent_factory import AgentFactory
 from simple_agent.application.agent_id import AgentId
 from simple_agent.application.agent_library import AgentLibrary
@@ -14,6 +14,7 @@ from simple_agent.application.agent_task_manager import AgentTaskManager
 from simple_agent.application.agent_type import AgentType
 from simple_agent.application.agent_types import AgentTypes
 from simple_agent.application.brain import Brain
+from simple_agent.application.brain_factory import BrainFactory
 from simple_agent.application.event_bus import EventBus, SimpleEventBus
 from simple_agent.application.event_store import EventStore, NoOpEventStore
 from simple_agent.application.inbox import Inbox
@@ -50,11 +51,6 @@ class EmptyToolLibrary:
         return SingleToolResult()
 
 
-class NoOtherBrains:
-    def build_brain(self, agent_id, agent_type, inbox) -> Brain:
-        raise AssertionError(f"This test has no brain for {agent_type.raw}")
-
-
 def create_brain(
     llm: LLM | None = None,
     tools: ToolLibrary | None = None,
@@ -66,6 +62,23 @@ def create_brain(
         system_prompt=system_prompt,
         llm=llm or create_llm_stub([]),
         tools=tools or EmptyToolLibrary(),
+    )
+
+
+def create_brain_factory(
+    agent_library: AgentLibrary | None = None,
+    llm_provider: LLMProvider | None = None,
+) -> BrainFactory:
+    agent_library = agent_library or InMemoryAgentLibrary(agent="---\nname: Agent\n---")
+    llm_provider = llm_provider or StubLLMProvider.dummy()
+    return BrainFactory(
+        AllToolsFactory(FileIntents(), FileTodos()),
+        agent_library,
+        llm_provider,
+        DummyProjectTree(),
+        create_agent_factory(
+            agent_library=agent_library, llm_provider=llm_provider
+        ).create_spawner,
     )
 
 
@@ -87,7 +100,7 @@ def create_agent(
         context=Messages() if context is None else context,
         agent_type=AgentType("agent"),
         available_agents=["agent"],
-        brain_factory=brain_factory or NoOtherBrains(),
+        brain_factory=brain_factory or create_brain_factory(),
     )
 
 

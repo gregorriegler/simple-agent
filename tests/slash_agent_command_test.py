@@ -1,5 +1,3 @@
-from unittest.mock import Mock
-
 import pytest
 
 from simple_agent.application.event_bus import SimpleEventBus
@@ -10,7 +8,6 @@ from simple_agent.application.slash_command_registry import (
 )
 from simple_agent.application.slash_commands import AgentCommand
 from tests.application.model_switching_test import MockLLMProvider
-from tests.creation import EmptyToolLibrary
 from tests.event_spy import EventSpy
 from tests.in_memory_agent_library import InMemoryAgentLibrary
 from tests.inboxes_stub import ScriptedInboxes
@@ -35,21 +32,22 @@ async def test_slash_agent_command_rejects_unknown_agent_name():
 
 
 async def test_agent_command_switches_to_requested_agent_brain(
-    create_agent, create_brain
+    create_agent, create_brain_factory
 ):
     llm_provider = MockLLMProvider()
-    switched_tools = EmptyToolLibrary()
-    brain_factory = Mock()
-    brain_factory.build_brain.return_value = create_brain(
-        llm=llm_provider.get("new-model"), tools=switched_tools, name="Developer"
+    agents = InMemoryAgentLibrary(
+        developer="---\nname: Developer\nmodel: new-model\ntools: [ls]\n---"
     )
-    agent = create_agent(llm_provider=llm_provider, brain_factory=brain_factory)
+    agent = create_agent(
+        llm_provider=llm_provider,
+        brain_factory=create_brain_factory(agents, llm_provider),
+    )
 
     await agent.visit_agent_command(AgentCommand("developer"))
 
     assert agent.brain.name == "Developer"
     assert agent.brain.llm.model == "new-model"
-    assert agent.brain.tools is switched_tools
+    assert [tool.name for tool in agent.brain.tools.tools] == ["ls"]
 
 
 async def test_agent_command_switches_model_for_follow_up_prompt(create_session):
