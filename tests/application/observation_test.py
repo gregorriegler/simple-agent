@@ -54,7 +54,7 @@ async def test_a_new_observer_never_gets_the_id_of_a_resumed_one(
     )
 
     observers = [
-        spawn.create_from_history(AgentId(resumed), AgentType("naming")),
+        spawn.spawn_from_history(AgentId(resumed), AgentType("naming")),
         spawn("naming"),
         spawn("naming"),
     ]

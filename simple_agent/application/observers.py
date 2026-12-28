@@ -118,7 +118,7 @@ class Observers:
         name = agent_type.raw
         if name not in self._names or name in self._observers:
             return False
-        self._observers[name] = self._spawn_observer.create_from_history(
+        self._observers[name] = self._spawn_observer.spawn_from_history(
             agent_id, agent_type
         )
         return True

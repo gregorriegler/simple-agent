@@ -54,7 +54,7 @@ class ObserverSpawnerStub:
         self.created.append(observer)
         return observer
 
-    def create_from_history(
+    def spawn_from_history(
         self, agent_id: AgentId, agent_type: AgentType
     ) -> RecordingObserver:
         observer = RecordingObserver(agent_type.raw, agent_id)

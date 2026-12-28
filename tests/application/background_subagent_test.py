@@ -196,7 +196,7 @@ async def test_a_new_subagent_never_gets_the_id_of_a_resumed_one(resumed):
         AgentId("Agent")
     )
 
-    spawn.resume(AgentId(resumed), AgentType("coding"), OnComplete.CLOSE)
+    spawn.spawn_from_history(AgentId(resumed), AgentType("coding"), OnComplete.CLOSE)
     for _ in range(2):
         spawn(AgentType("coding"), "do the sub task", True)
     await asyncio.sleep(0)

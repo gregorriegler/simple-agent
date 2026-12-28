@@ -40,7 +40,7 @@ class ObserverSpawner:
         )
         return self._start(observer_id, definition, Messages())
 
-    def create_from_history(self, agent_id: AgentId, agent_type: AgentType) -> Observer:
+    def spawn_from_history(self, agent_id: AgentId, agent_type: AgentType) -> Observer:
         definition = self._observer_library.read_observer_definition(agent_type.raw)
         self._suffixer.take(agent_id)
         context = self._agent_factory.history_of(agent_id)

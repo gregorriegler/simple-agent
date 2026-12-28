@@ -73,6 +73,8 @@ class Session:
         for event in unfinished_subagents:
             if self._observation.resume(event.agent_id, event.agent_type):
                 continue
-            spawner.resume(event.agent_id, event.agent_type, event.on_complete)
+            spawner.spawn_from_history(
+                event.agent_id, event.agent_type, event.on_complete
+            )
 
         await agent.start()
