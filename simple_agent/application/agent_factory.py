@@ -56,19 +56,12 @@ class AgentFactory:
             self.create_spawner,
         )
 
-    def create_inbox(
-        self, agent_id: AgentId, initial_message: str | None = None
-    ) -> Inbox:
-        inbox = self._inboxes.for_agent(agent_id)
-        if initial_message:
-            inbox.put(initial_message)
-        return inbox
-
     def create_spawner(self, parent_agent_id: AgentId) -> SubagentSpawner:
         return SubagentSpawner(
             self,
             self._agent_library,
             self._agent_task_manager,
+            self._inboxes,
             parent_agent_id,
             self._agent_suffixer,
         )
@@ -107,7 +100,7 @@ class AgentFactory:
         on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
         choice: AgentChoice = ORIGINAL_CHOICE,
     ) -> Agent:
-        inbox = inbox or self.create_inbox(agent_id)
+        inbox = inbox or self._inboxes.for_agent(agent_id)
         brain = self._brain_factory.build_chosen_brain(
             agent_id, definition, inbox, choice
         )

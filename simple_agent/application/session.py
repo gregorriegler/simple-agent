@@ -31,6 +31,7 @@ class Session:
         self._starting_agent_type = starting_agent_type
         self._event_bus = event_bus
         self._agent_factory = agent_factory
+        self._inboxes = inboxes
         self._event_store = event_store
         self._history_display = history_display
         self._on_replay_complete = on_replay_complete
@@ -57,7 +58,8 @@ class Session:
         if self._on_replay_complete:
             self._on_replay_complete()
 
-        self._agent_factory.create_inbox(self._starting_agent_id, start_message)
+        if start_message:
+            self._inboxes.for_agent(self._starting_agent_id).put(start_message)
         if continue_session:
             agent = self._agent_factory.create_agent_from_history(
                 self._starting_agent_id,

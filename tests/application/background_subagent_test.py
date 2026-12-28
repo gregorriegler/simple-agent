@@ -50,8 +50,11 @@ async def test_background_subagent_finishes_on_complete_task_without_asking_for_
 
 
 async def test_background_subagent_reports_its_summary_to_the_parent_inbox():
-    factory = _factory(FixedLLMProvider(create_llm_stub([complete_task("sub done")])))
-    parent_inbox = factory.create_inbox(AgentId("Agent"))
+    inboxes = AgentInboxes()
+    factory = _factory(
+        FixedLLMProvider(create_llm_stub([complete_task("sub done")])), inboxes
+    )
+    parent_inbox = inboxes.for_agent(AgentId("Agent"))
     spawn = factory.create_spawner(AgentId("Agent"))
 
     spawn(AgentType("coding"), "do the sub task", True)
@@ -61,8 +64,9 @@ async def test_background_subagent_reports_its_summary_to_the_parent_inbox():
 
 
 async def test_background_subagent_that_fails_reports_the_failure():
-    factory = _factory(FixedLLMProvider(FailingLLM("boom")))
-    parent_inbox = factory.create_inbox(AgentId("Agent"))
+    inboxes = AgentInboxes()
+    factory = _factory(FixedLLMProvider(FailingLLM("boom")), inboxes)
+    parent_inbox = inboxes.for_agent(AgentId("Agent"))
     spawn = factory.create_spawner(AgentId("Agent"))
 
     spawn(AgentType("coding"), "do the sub task", True)
@@ -154,7 +158,7 @@ async def test_background_subagent_that_ends_with_text_does_not_take_the_parents
     factory = _factory(
         FixedLLMProvider(create_llm_stub(["done, I think"])), inboxes, event_bus
     )
-    parent_inbox = factory.create_inbox(AgentId("Agent"))
+    parent_inbox = inboxes.for_agent(AgentId("Agent"))
     spawn = factory.create_spawner(AgentId("Agent"))
     subagent_waits = asyncio.Event()
     event_bus.subscribe(UserPromptRequestedEvent, Call(lambda _: subagent_waits.set()))
