@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from .agent_definition import AgentDefinition
 from .agent_id import AgentId
 from .agent_task_manager import AgentTaskManager
@@ -9,8 +13,11 @@ from .inbox import Inbox
 from .inboxes import Inboxes
 from .intent import Intents
 from .observer_library import ObserverLibrary
-from .observer_spawner import ObserverAgentFactory, ObserverSpawner
+from .observer_spawner import ObserverSpawner
 from .observers import Observers
+
+if TYPE_CHECKING:
+    from .agent_factory import AgentFactory
 
 
 class ForgetFinishedAgent:
@@ -45,7 +52,7 @@ class Observation:
         agent_id: AgentId,
         definition: AgentDefinition,
         inbox: Inbox,
-        agent_factory: ObserverAgentFactory,
+        agent_factory: AgentFactory,
     ) -> None:
         names = definition.observers()
         if not names:

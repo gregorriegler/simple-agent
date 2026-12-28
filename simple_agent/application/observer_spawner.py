@@ -1,11 +1,10 @@
-from typing import Protocol
+from __future__ import annotations
 
-from .agent import Agent
-from .agent_definition import AgentDefinition
+from typing import TYPE_CHECKING
+
 from .agent_id import AgentId, AgentIdSuffixer
 from .agent_task_manager import AgentTaskManager
 from .agent_type import AgentType
-from .inbox import Inbox
 from .inboxes import Inboxes
 from .llm import Messages
 from .observer import Observer
@@ -14,24 +13,14 @@ from .observer_inbox import ObserverInbox
 from .observer_library import ObserverLibrary
 from .on_complete import OnComplete
 
-
-class ObserverAgentFactory(Protocol):
-    def create_agent(
-        self,
-        agent_id: AgentId,
-        definition: AgentDefinition,
-        messages: Messages,
-        inbox: Inbox | None = None,
-        on_complete: OnComplete = OnComplete.HUMAN_REVIEW,
-    ) -> Agent: ...
-
-    def history_of(self, agent_id: AgentId) -> Messages: ...
+if TYPE_CHECKING:
+    from .agent_factory import AgentFactory
 
 
 class ObserverSpawner:
     def __init__(
         self,
-        agent_factory: ObserverAgentFactory,
+        agent_factory: AgentFactory,
         observer_library: ObserverLibrary,
         agent_task_manager: AgentTaskManager,
         inboxes: Inboxes,
